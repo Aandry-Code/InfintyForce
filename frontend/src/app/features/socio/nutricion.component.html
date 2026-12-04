@@ -1,0 +1,329 @@
+<div class="space-y-8">
+
+  <!-- Encabezado -->
+  <div class="pb-6 border-b border-zinc-800">
+    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white uppercase">
+      Calculadora <span class="text-yellow-400">Nutricional</span> &amp; Biometría
+    </h1>
+    <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+      Cálculo metabólico basado en la ecuación de Harris-Benedict revisada con sincronización automática a MySQL.
+    </p>
+  </div>
+
+  <!-- Alerta de Validacion / Error -->
+  @if (errorMensaje(); as msg) {
+    <div role="alert" aria-live="polite" class="p-4 rounded-xl bg-red-950/80 border border-red-800 text-red-200 text-xs font-semibold">
+      {{ msg }}
+    </div>
+  }
+
+  <!-- Formulario Biometrico -->
+  <div class="bg-zinc-800/50 border border-zinc-800 rounded-xl p-6 sm:p-8 shadow-xl">
+    <form [formGroup]="nutricionForm" (ngSubmit)="calcular()" novalidate class="space-y-6">
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div>
+          <label for="campoPeso" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-2">
+            Peso (kg)
+          </label>
+          <input
+            type="number"
+            id="campoPeso"
+            formControlName="peso"
+            step="0.1"
+            min="30"
+            max="250"
+            class="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 transition"
+          >
+        </div>
+
+        <div>
+          <label for="campoAltura" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-2">
+            Altura (cm)
+          </label>
+          <input
+            type="number"
+            id="campoAltura"
+            formControlName="altura"
+            step="0.1"
+            min="100"
+            max="240"
+            class="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 transition"
+          >
+        </div>
+
+        <div>
+          <label for="campoEdad" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-2">
+            Edad (años)
+          </label>
+          <input
+            type="number"
+            id="campoEdad"
+            formControlName="edad"
+            min="14"
+            max="99"
+            class="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 transition"
+          >
+        </div>
+      </div>
+
+      <!-- Genero Biologico -->
+      <div>
+        <span class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-2">
+          Género Biológico (Ajuste de Fórmula)
+        </span>
+        <div class="grid grid-cols-2 gap-4">
+          <label class="flex items-center space-x-3 p-3.5 bg-zinc-800 border border-zinc-700 rounded-xl cursor-pointer hover:border-zinc-500 transition">
+            <input type="radio" formControlName="genero" value="Masculino" class="accent-yellow-400">
+            <span class="text-xs font-bold uppercase tracking-wider text-zinc-200">Masculino</span>
+          </label>
+          <label class="flex items-center space-x-3 p-3.5 bg-zinc-800 border border-zinc-700 rounded-xl cursor-pointer hover:border-zinc-500 transition">
+            <input type="radio" formControlName="genero" value="Femenino" class="accent-yellow-400">
+            <span class="text-xs font-bold uppercase tracking-wider text-zinc-200">Femenino</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Selector de Objetivo Nutricional -->
+      <div>
+        <label for="campoObjetivoNutricional" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-2">
+          Objetivo Nutricional
+        </label>
+        <select
+          id="campoObjetivoNutricional"
+          formControlName="objetivo"
+          class="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-xl text-white text-sm focus:outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 transition"
+        >
+          <option value="deficit">Definición / Pérdida de Grasa (-400 kcal)</option>
+          <option value="mantenimiento">Mantenimiento / Rendimiento General</option>
+          <option value="superavit">Volumen / Aumento de Masa Muscular (+350 kcal)</option>
+        </select>
+      </div>
+
+      <div class="pt-2">
+        <button
+          type="submit"
+          [disabled]="guardando()"
+          class="w-full sm:w-auto px-8 py-3.5 bg-yellow-400 hover:bg-yellow-300 disabled:opacity-60 text-zinc-950 font-extrabold uppercase tracking-wider text-xs rounded-xl shadow-lg shadow-yellow-400/10 transition-all duration-150 active:scale-95 cursor-pointer"
+        >
+          {{ guardando() ? 'Guardando y Calculando...' : 'Calcular Requerimiento Nutricional' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Contenedor Dinamico de Resultados -->
+  @if (resultado(); as res) {
+    <div class="space-y-6">
+
+      <div class="pb-3 border-b border-zinc-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <h2 class="text-lg font-bold text-white uppercase tracking-wider">
+          Plan Nutricional Calculado
+        </h2>
+        <span class="text-xs font-mono text-yellow-400 uppercase font-bold">
+          Ecuación Harris-Benedict Revisada
+        </span>
+      </div>
+
+      <!-- Aviso de sincronizacion biometrica -->
+      <div class="p-4 bg-emerald-950/60 border border-emerald-800 rounded-xl text-xs text-emerald-300 font-semibold flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <span>
+          Tus parámetros biométricos ({{ res.peso }} kg, {{ res.altura }} cm) han sido actualizados en la base de datos para la supervisión de tu entrenador.
+        </span>
+        <span class="text-[10px] font-mono uppercase bg-emerald-900/60 px-2 py-0.5 rounded border border-emerald-700 self-start sm:self-auto">
+          Sincronizado
+        </span>
+      </div>
+
+      <!-- Las Tres Tarjetas Principales -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+        <!-- Tarjeta 1: Calorias Diarias -->
+        <div class="bg-zinc-800/50 hover:bg-zinc-800/70 border border-zinc-800 hover:border-zinc-700 rounded-xl p-6 shadow-lg flex flex-col justify-between transition-all">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-zinc-400 block mb-2">
+              Calorías Diarias
+            </span>
+            <div class="flex items-baseline space-x-2 my-2">
+              <span class="text-5xl font-extrabold text-yellow-400 font-mono tracking-tight">
+                {{ res.caloriasObjetivo }}
+              </span>
+              <span class="text-sm font-bold text-zinc-400 uppercase tracking-wider">kcal/día</span>
+            </div>
+            <div>
+              <span
+                class="inline-block mt-2 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-lg border"
+                [class.bg-amber-400/10]="res.objetivo === 'deficit'"
+                [class.text-amber-400]="res.objetivo === 'deficit'"
+                [class.border-amber-400/30]="res.objetivo === 'deficit'"
+                [class.bg-emerald-400/10]="res.objetivo === 'superavit'"
+                [class.text-emerald-400]="res.objetivo === 'superavit'"
+                [class.border-emerald-400/30]="res.objetivo === 'superavit'"
+                [class.bg-yellow-400/10]="res.objetivo === 'mantenimiento'"
+                [class.text-yellow-400]="res.objetivo === 'mantenimiento'"
+                [class.border-yellow-400/30]="res.objetivo === 'mantenimiento'"
+              >
+                {{ res.metaLabel }}
+              </span>
+            </div>
+            <p class="text-xs text-zinc-400 mt-2 leading-relaxed">
+              {{ res.explicacionObjetivo }}
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-zinc-800 text-xs text-zinc-400 space-y-1 font-mono">
+            <div class="flex justify-between">
+              <span>Mantenimiento:</span>
+              <span class="text-zinc-200 font-semibold">{{ res.caloriasMantenimiento }} kcal</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Tasa Basal (BMR):</span>
+              <span class="text-zinc-200 font-semibold">{{ res.bmr }} kcal</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjeta 2: Gramos de Proteina -->
+        <div class="bg-zinc-800/50 hover:bg-zinc-800/70 border border-zinc-800 hover:border-zinc-700 rounded-xl p-6 shadow-lg flex flex-col justify-between transition-all">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-zinc-400 block mb-2">
+              Gramos de Proteína
+            </span>
+            <div class="flex items-baseline space-x-2 my-2">
+              <span class="text-5xl font-extrabold text-emerald-400 font-mono tracking-tight">
+                {{ res.gramosProteina }}
+              </span>
+              <span class="text-sm font-bold text-zinc-400 uppercase tracking-wider">gramos</span>
+            </div>
+            <p class="text-xs text-zinc-400 mt-2 leading-relaxed">
+              Calculado a {{ res.factorProteina }} g/kg de peso corporal para máxima síntesis y preservación muscular.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-zinc-800 text-xs text-zinc-400 flex justify-between font-mono">
+            <span>Aporte Calórico:</span>
+            <span class="text-emerald-400 font-semibold">{{ res.caloriasProteina }} kcal (4 kcal/g)</span>
+          </div>
+        </div>
+
+        <!-- Tarjeta 3: Carbohidratos y Grasas -->
+        <div class="bg-zinc-800/50 hover:bg-zinc-800/70 border border-zinc-800 hover:border-zinc-700 rounded-xl p-6 shadow-lg flex flex-col justify-between transition-all">
+          <div class="space-y-4">
+            <span class="text-xs font-bold uppercase tracking-widest text-zinc-400 block">
+              Carbohidratos &amp; Grasas
+            </span>
+
+            <div>
+              <div class="flex items-baseline justify-between">
+                <span class="text-xs font-bold uppercase text-zinc-300">Carbohidratos</span>
+                <span class="text-2xl font-extrabold text-yellow-400 font-mono">{{ res.gramosCarbohidratos }} g</span>
+              </div>
+              <p class="text-[11px] text-zinc-400 font-mono text-right">{{ res.caloriasCarbohidratos }} kcal</p>
+            </div>
+
+            <div class="pt-3 border-t border-zinc-800">
+              <div class="flex items-baseline justify-between">
+                <span class="text-xs font-bold uppercase text-zinc-300">Grasas Saludables</span>
+                <span class="text-2xl font-extrabold text-amber-400 font-mono">{{ res.gramosGrasas }} g</span>
+              </div>
+              <p class="text-[11px] text-zinc-400 font-mono text-right">
+                {{ res.caloriasGrasas }} kcal (0.85 g/kg)
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-zinc-800 text-xs text-zinc-400">
+            <span>Energía equilibrada para entrenamientos de fuerza.</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Resumen Explicativo de Distribucion -->
+      <div class="bg-zinc-800/50 border border-zinc-800 rounded-xl p-6 text-xs text-zinc-400 space-y-2">
+        <p class="font-bold text-white uppercase tracking-wider text-xs">
+          Criterios de Distribución de Macronutrientes
+        </p>
+        <p>
+          Las calorías diarias reflejan el consumo energético adaptado a tu meta personal con base en tu tasa metabólica basal y actividad física moderada de entrenamiento con cargas.
+        </p>
+        <p>
+          El aporte de proteínas se fija entre 2.0 y 2.2 g por kilogramo de peso corporal, óptimo para la preservación e hipertrofia de tejido muscular magro según recomendaciones de la ISSN.
+        </p>
+        <p>
+          Las grasas saludables se estiman a razón de 0.85 g por kilogramo para soporte hormonal, y los carbohidratos completan el resto del requerimiento energético como combustible de entrenamiento.
+        </p>
+      </div>
+
+      <!-- Guía Práctica de Alimentos (3 columnas) -->
+      <div class="bg-zinc-800/50 border border-zinc-800 rounded-xl p-6 sm:p-8 shadow-xl space-y-6">
+        <div class="border-b border-zinc-800 pb-4">
+          <h3 class="text-base font-bold uppercase tracking-wider text-white">
+            Guía Práctica de Fuentes de Alimentos
+          </h3>
+          <p class="text-xs text-zinc-400 mt-1">
+            Alimentos recomendados con alto valor biológico y densidad nutricional para optimizar tu rendimiento y composición corporal.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="p-5 bg-zinc-900/80 border border-zinc-800 rounded-xl space-y-3">
+            <div class="flex items-center space-x-2 pb-2 border-b border-zinc-800">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-white">Fuentes de Proteína</h4>
+            </div>
+            <ul class="text-xs text-zinc-300 space-y-2 font-medium">
+              <li class="flex items-center space-x-2"><span class="text-emerald-400 font-bold">&bull;</span><span>Pechuga de pollo</span></li>
+              <li class="flex items-center space-x-2"><span class="text-emerald-400 font-bold">&bull;</span><span>Lomo de atún</span></li>
+              <li class="flex items-center space-x-2"><span class="text-emerald-400 font-bold">&bull;</span><span>Huevos y claras</span></li>
+              <li class="flex items-center space-x-2"><span class="text-emerald-400 font-bold">&bull;</span><span>Lomo de res magro</span></li>
+              <li class="flex items-center space-x-2"><span class="text-emerald-400 font-bold">&bull;</span><span>Queso cottage</span></li>
+              <li class="flex items-center space-x-2"><span class="text-emerald-400 font-bold">&bull;</span><span>Proteína whey</span></li>
+            </ul>
+          </div>
+
+          <div class="p-5 bg-zinc-900/80 border border-zinc-800 rounded-xl space-y-3">
+            <div class="flex items-center space-x-2 pb-2 border-b border-zinc-800">
+              <span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-white">Fuentes de Carbohidratos</h4>
+            </div>
+            <ul class="text-xs text-zinc-300 space-y-2 font-medium">
+              <li class="flex items-center space-x-2"><span class="text-yellow-400 font-bold">&bull;</span><span>Avena integral</span></li>
+              <li class="flex items-center space-x-2"><span class="text-yellow-400 font-bold">&bull;</span><span>Arroz integral / blanco</span></li>
+              <li class="flex items-center space-x-2"><span class="text-yellow-400 font-bold">&bull;</span><span>Papa / camote</span></li>
+              <li class="flex items-center space-x-2"><span class="text-yellow-400 font-bold">&bull;</span><span>Plátano</span></li>
+              <li class="flex items-center space-x-2"><span class="text-yellow-400 font-bold">&bull;</span><span>Legumbres</span></li>
+            </ul>
+          </div>
+
+          <div class="p-5 bg-zinc-900/80 border border-zinc-800 rounded-xl space-y-3">
+            <div class="flex items-center space-x-2 pb-2 border-b border-zinc-800">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-white">Grasas Saludables</h4>
+            </div>
+            <ul class="text-xs text-zinc-300 space-y-2 font-medium">
+              <li class="flex items-center space-x-2"><span class="text-amber-400 font-bold">&bull;</span><span>Palta (aguacate)</span></li>
+              <li class="flex items-center space-x-2"><span class="text-amber-400 font-bold">&bull;</span><span>Aceite de oliva virgen extra</span></li>
+              <li class="flex items-center space-x-2"><span class="text-amber-400 font-bold">&bull;</span><span>Frutos secos (almendras / nueces)</span></li>
+              <li class="flex items-center space-x-2"><span class="text-amber-400 font-bold">&bull;</span><span>Semillas de chía</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Descargo de Responsabilidad Medico -->
+      <div class="p-5 sm:p-6 bg-zinc-900/90 border border-amber-500/30 rounded-xl text-xs text-zinc-300 shadow-lg space-y-2">
+        <div class="flex items-center space-x-2 text-amber-400 font-bold uppercase tracking-wider text-xs">
+          <svg class="w-4 h-4 shrink-0 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span>Aviso de Orientación Nutricional</span>
+        </div>
+        <p class="leading-relaxed text-zinc-400 text-[11px] sm:text-xs">
+          AVISO DE ORIENTACIÓN NUTRICIONAL: Los valores calculados son estimaciones pedagógicas basadas en el modelo de Harris-Benedict y pautas de la International Society of Sports Nutrition (ISSN). Este módulo tiene fines exclusivamente orientativos y deportivos; no sustituye el diagnóstico, prescripción ni seguimiento individual de un profesional colegiado de la Nutrición o la Medicina.
+        </p>
+      </div>
+
+    </div>
+  }
+
+</div>

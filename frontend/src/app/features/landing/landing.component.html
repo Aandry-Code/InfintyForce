@@ -1,0 +1,614 @@
+<!-- NAVBAR FIJO -->
+<header class="fixed top-0 left-0 right-0 z-50 bg-zinc-950/85 backdrop-blur-md border-b border-zinc-800/60">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+
+    <!-- Logotipo de la marca -->
+    <a href="#inicio" class="flex items-center space-x-3 group">
+      <div class="w-11 h-11 rounded-full bg-black border-2 border-yellow-400 p-0.5 shadow-md shadow-yellow-400/20 group-hover:scale-105 transition transform">
+        <img src="/img/gym/logo-oficial-hd.jpg" alt="Infinite Force Gym" class="w-full h-full object-cover rounded-full">
+      </div>
+      <div>
+        <span class="text-lg font-black tracking-wider uppercase text-white block leading-none">
+          Infinite <span class="text-yellow-400">Force</span>
+        </span>
+        <span class="text-[10px] text-zinc-400 uppercase tracking-widest font-semibold block mt-1">
+          Gym Sullana
+        </span>
+      </div>
+    </a>
+
+    <!-- Menú de Navegación -->
+    <nav class="hidden lg:flex items-center space-x-8 text-xs font-bold uppercase tracking-wider text-zinc-300">
+      <a href="#inicio" class="hover:text-yellow-400 transition-colors">Inicio</a>
+      <a href="#instalaciones" class="hover:text-yellow-400 transition-colors">Instalaciones</a>
+      <a href="#servicios" class="hover:text-yellow-400 transition-colors">Servicios</a>
+      <a href="#horarios" class="hover:text-yellow-400 transition-colors">Horarios</a>
+      <a href="#contacto" class="hover:text-yellow-400 transition-colors">Contacto</a>
+    </nav>
+
+    <!-- Botón de Inicio de Sesión / Panel -->
+    <div class="flex items-center space-x-3">
+      <button
+        type="button"
+        (click)="openAccess()"
+        class="bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-extrabold uppercase tracking-wider text-xs px-5 py-3 rounded-xl transition-all duration-150 active:scale-95 shadow-lg shadow-yellow-400/20 flex items-center space-x-2 cursor-pointer"
+      >
+        <svg class="w-4 h-4 text-zinc-950" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+        </svg>
+        <span>{{ isAuthenticated() ? 'Ir a mi Panel' : 'Iniciar Sesión' }}</span>
+      </button>
+    </div>
+
+  </div>
+</header>
+
+<!-- HERO SECTION -->
+<section id="inicio" class="relative min-h-screen flex items-center justify-center pt-24 pb-16 overflow-hidden">
+  <div class="hero-glow"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
+
+    <!-- Columna de Texto -->
+    <div class="lg:col-span-7 text-center lg:text-left pt-6">
+
+      <div class="inline-flex items-center space-x-2 bg-zinc-900/90 border border-yellow-400/30 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider text-yellow-400 mb-6 badge-glow">
+        <span class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></span>
+        <span>Sullana &bull; Centro de Entrenamiento de Alto Rendimiento</span>
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl xl:text-6xl font-black uppercase tracking-tight text-white leading-tight mb-6">
+        Entrena con <br>
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-yellow-300 to-amber-500">
+          Infinite Force
+        </span>
+      </h1>
+
+      <p class="text-base sm:text-lg text-zinc-300 max-w-xl mx-auto lg:mx-0 mb-8 leading-relaxed">
+        Un edificio moderno de 4 pisos diseñado para resultados reales. Equipamiento oficial de alta gama marca <strong class="text-white">Impulse</strong>, entrenadores calificados y una plataforma digital exclusiva para controlar tu progreso, nutrición y asistencias.
+      </p>
+
+      <!-- Botones de Acción -->
+      <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start space-y-3 sm:space-y-0 sm:space-x-4 mb-10">
+        <button
+          type="button"
+          (click)="openAccess()"
+          class="w-full sm:w-auto bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-black uppercase tracking-wider px-8 py-4 rounded-xl transition transform active:scale-95 shadow-xl shadow-yellow-400/20 text-sm flex items-center justify-center space-x-2 cursor-pointer"
+        >
+          <span>{{ isAuthenticated() ? 'Ir a mi Panel' : 'Ingresar al Sistema' }}</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+          </svg>
+        </button>
+        <a
+          href="#instalaciones"
+          class="w-full sm:w-auto bg-zinc-900/90 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 font-bold uppercase tracking-wider px-7 py-4 rounded-xl transition text-sm flex items-center justify-center"
+        >
+          Ver Instalaciones
+        </a>
+        <a
+          href="https://wa.me/51942721276?text=Hola%20Infinite%20Force%20Gym,%20deseo%20informaci%C3%B3n%20sobre%20las%20membres%C3%ADas"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 text-white font-bold uppercase tracking-wider px-6 py-4 rounded-xl transition text-sm flex items-center justify-center space-x-2 shadow-lg shadow-emerald-600/20"
+        >
+          <span>WhatsApp</span>
+        </a>
+      </div>
+
+      <!-- Métricas Rápidas -->
+      <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-lg mx-auto lg:mx-0 pt-4 border-t border-zinc-800/80">
+        <div class="bg-zinc-900/60 border border-zinc-800 rounded-xl p-3.5 text-center">
+          <div class="text-2xl sm:text-3xl font-black text-yellow-400">4 Pisos</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mt-0.5">Zonas Especializadas</div>
+        </div>
+        <div class="bg-zinc-900/60 border border-zinc-800 rounded-xl p-3.5 text-center">
+          <div class="text-2xl sm:text-3xl font-black text-yellow-400">Impulse</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mt-0.5">Maquinaria Oficial</div>
+        </div>
+        <div class="bg-zinc-900/60 border border-zinc-800 rounded-xl p-3.5 text-center">
+          <div class="text-2xl sm:text-3xl font-black text-yellow-400">+500</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mt-0.5">Socios Sullana</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Columna Visual: Foto Real de la Fachada y Sede -->
+    <div class="lg:col-span-5 relative flex justify-center">
+      <div class="relative w-full max-w-md bg-zinc-900/80 border-2 border-zinc-800 hover:border-yellow-400/40 rounded-3xl p-3 shadow-2xl transition-all duration-300">
+
+        <div class="relative h-[440px] sm:h-[480px] rounded-2xl overflow-hidden bg-zinc-950">
+          <img
+            src="/img/gym/fachada-principal.jpg"
+            alt="Sede Principal Infinite Force Gym en Sullana"
+            class="w-full h-full object-cover object-center"
+          >
+          <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-transparent to-transparent"></div>
+
+          <!-- Insignia Flotante: Sede Sullana -->
+          <div class="absolute top-4 left-4 bg-zinc-950/90 border border-yellow-400/50 backdrop-blur-md px-3.5 py-1.5 rounded-full flex items-center space-x-2 shadow-lg">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-xs font-bold text-white uppercase tracking-wider">Sede Oficial Sullana</span>
+          </div>
+
+          <!-- Datos al pie de la foto -->
+          <div class="absolute bottom-4 left-4 right-4 bg-zinc-950/85 backdrop-blur-md border border-zinc-800 p-4 rounded-xl">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="text-sm font-bold text-white uppercase tracking-wide">Urb. Jardín - 1ra Etapa</h4>
+                <p class="text-[11px] text-zinc-400">Mz. E3 Lt. 4, Calle Las Flores &bull; Sullana</p>
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider bg-yellow-400 text-zinc-950 px-2 py-1 rounded-md">
+                  Abierto
+                </span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- INSTALACIONES / NUESTRO ESPACIO (FOTOS REALES) -->
+<section id="instalaciones" class="py-24 bg-zinc-900/40 border-y border-zinc-800/60">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+
+    <div class="text-center mb-16">
+      <span class="text-yellow-400 text-xs font-bold uppercase tracking-widest">Infraestructura Completa</span>
+      <h2 class="text-3xl sm:text-4xl font-black uppercase tracking-tight text-white mt-3">
+        Nuestras <span class="text-yellow-400">Instalaciones</span>
+      </h2>
+      <p class="text-zinc-400 mt-4 max-w-2xl mx-auto text-sm">
+        Descubre los espacios de entrenamiento diseñados con ergonomía, ventilación natural y la más alta tecnología fitness de la ciudad de Sullana.
+      </p>
+    </div>
+
+    <!-- Cuadrícula de Instalaciones con Fotos Reales -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <div class="card-hover bg-zinc-900/70 border border-zinc-800 rounded-2xl overflow-hidden transition-all duration-300 hover:border-yellow-400/40">
+        <div class="h-56 overflow-hidden relative">
+          <img src="/img/gym/maquinas-impulse.jpg" alt="Máquinas Impulse de Musculación" class="w-full h-full object-cover img-zoom">
+          <div class="absolute top-3 right-3 bg-zinc-950/80 backdrop-blur-md px-2.5 py-1 rounded-lg border border-zinc-700 text-[10px] font-bold uppercase tracking-wider text-yellow-400">
+            Impulse Fitness
+          </div>
+        </div>
+        <div class="p-6">
+          <h3 class="text-white font-bold text-base uppercase tracking-wider mb-2">Zona de Musculación Guiada</h3>
+          <p class="text-zinc-400 text-xs leading-relaxed">
+            Equipos biomecánicos de la prestigiosa marca Impulse para pecho, dorsales, hombros y piernas con máximo aislamiento muscular y seguridad.
+          </p>
+        </div>
+      </div>
+
+      <div class="card-hover bg-zinc-900/70 border border-zinc-800 rounded-2xl overflow-hidden transition-all duration-300 hover:border-yellow-400/40">
+        <div class="h-56 overflow-hidden relative">
+          <img src="/img/gym/mancuernas-bancos.jpg" alt="Mancuernas y Bancos de Fuerza" class="w-full h-full object-cover img-zoom">
+          <div class="absolute top-3 right-3 bg-zinc-950/80 backdrop-blur-md px-2.5 py-1 rounded-lg border border-zinc-700 text-[10px] font-bold uppercase tracking-wider text-yellow-400">
+            Pesos Libres
+          </div>
+        </div>
+        <div class="p-6">
+          <h3 class="text-white font-bold text-base uppercase tracking-wider mb-2">Fuerza Libre &amp; Bancos</h3>
+          <p class="text-zinc-400 text-xs leading-relaxed">
+            Racks completos de mancuernas hexagonales y redondas, bancos reclinables profesionales y estaciones de cruce de poleas para alta intensidad.
+          </p>
+        </div>
+      </div>
+
+      <div class="card-hover bg-zinc-900/70 border border-zinc-800 rounded-2xl overflow-hidden transition-all duration-300 hover:border-yellow-400/40">
+        <div class="h-56 overflow-hidden relative">
+          <img src="/img/gym/sala-aerobicos-funcional.jpg" alt="Sala de Aeróbicos y Funcional" class="w-full h-full object-cover img-zoom">
+          <div class="absolute top-3 right-3 bg-zinc-950/80 backdrop-blur-md px-2.5 py-1 rounded-lg border border-zinc-700 text-[10px] font-bold uppercase tracking-wider text-yellow-400">
+            Clases Grupales
+          </div>
+        </div>
+        <div class="p-6">
+          <h3 class="text-white font-bold text-base uppercase tracking-wider mb-2">Sala Funcional &amp; Cardio</h3>
+          <p class="text-zinc-400 text-xs leading-relaxed">
+            Espacio amplio con piso laminado amortiguado, espejos panorámicos, sonido envolvente y estaciones para entrenamiento funcional y aeróbicos.
+          </p>
+        </div>
+      </div>
+
+      <div class="card-hover bg-zinc-900/70 border border-zinc-800 rounded-2xl overflow-hidden transition-all duration-300 hover:border-yellow-400/40">
+        <div class="h-56 overflow-hidden relative">
+          <img src="/img/gym/recepcion-tienda.jpg" alt="Tienda de Suplementos y Recepción" class="w-full h-full object-cover img-zoom">
+          <div class="absolute top-3 right-3 bg-zinc-950/80 backdrop-blur-md px-2.5 py-1 rounded-lg border border-zinc-700 text-[10px] font-bold uppercase tracking-wider text-yellow-400">
+            Tienda Oficial
+          </div>
+        </div>
+        <div class="p-6">
+          <h3 class="text-white font-bold text-base uppercase tracking-wider mb-2">Recepción &amp; Tienda Oficial</h3>
+          <p class="text-zinc-400 text-xs leading-relaxed">
+            Proteínas ISO y Nitro Whey, creatinas micronizadas, pre-entrenos, energizantes y shakers oficiales listos para recoger y consumir.
+          </p>
+        </div>
+      </div>
+
+      <div class="card-hover bg-zinc-900/70 border border-zinc-800 rounded-2xl overflow-hidden transition-all duration-300 hover:border-yellow-400/40">
+        <div class="h-56 overflow-hidden relative">
+          <img src="/img/gym/terraza-vista.jpg" alt="Terraza y Ventanales Panorámicos" class="w-full h-full object-cover img-zoom">
+          <div class="absolute top-3 right-3 bg-zinc-950/80 backdrop-blur-md px-2.5 py-1 rounded-lg border border-zinc-700 text-[10px] font-bold uppercase tracking-wider text-yellow-400">
+            Vista Panorámica
+          </div>
+        </div>
+        <div class="p-6">
+          <h3 class="text-white font-bold text-base uppercase tracking-wider mb-2">Ventanales y Terraza</h3>
+          <p class="text-zinc-400 text-xs leading-relaxed">
+            Espacios luminosos y ventilados con mamparas de cristal templado hacia la calle Las Flores para entrenar con aire fresco y máxima comodidad.
+          </p>
+        </div>
+      </div>
+
+      <div class="card-hover bg-zinc-900/70 border border-zinc-800 rounded-2xl overflow-hidden transition-all duration-300 hover:border-yellow-400/40">
+        <div class="h-56 overflow-hidden relative">
+          <img src="/img/gym/lockers-casilleros.jpg" alt="Zona de Lockers y Casilleros" class="w-full h-full object-cover img-zoom">
+          <div class="absolute top-3 right-3 bg-zinc-950/80 backdrop-blur-md px-2.5 py-1 rounded-lg border border-zinc-700 text-[10px] font-bold uppercase tracking-wider text-yellow-400">
+            Seguridad
+          </div>
+        </div>
+        <div class="p-6">
+          <h3 class="text-white font-bold text-base uppercase tracking-wider mb-2">Casilleros &amp; Comodidad</h3>
+          <p class="text-zinc-400 text-xs leading-relaxed">
+            Módulos individuales para guardar pertenencias, césped sintético y ambiente ordenado para una estadía segura durante tu sesión.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<!-- SERVICIOS INTEGRALES Y SISTEMA DIGITAL -->
+<section id="servicios" class="py-24 bg-zinc-950">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+
+    <div class="text-center mb-16">
+      <span class="text-yellow-400 text-xs font-bold uppercase tracking-widest">Tecnología a tu Servicio</span>
+      <h2 class="text-3xl sm:text-4xl font-black uppercase tracking-tight text-white mt-3">
+        Sistema Digital <span class="text-yellow-400">Infinite Force</span>
+      </h2>
+      <p class="text-zinc-400 mt-4 max-w-2xl mx-auto text-sm">
+        Al inscribirte recibes acceso exclusivo a nuestra plataforma web para socios, entrenadores y recepción.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <div class="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-7 transition hover:border-yellow-400/40">
+        <div class="w-12 h-12 bg-yellow-400/10 border border-yellow-400/20 rounded-xl flex items-center justify-center mb-5">
+          <svg class="w-6 h-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        </div>
+        <h3 class="text-white font-bold text-sm uppercase tracking-wider mb-2">Cronómetro &amp; Asistencia en Vivo</h3>
+        <p class="text-zinc-400 text-xs leading-relaxed">
+          Inicia tu rutina diaria con un clic para registrar tu asistencia automática y cronometrar el tiempo exacto de tu sesión de entrenamiento.
+        </p>
+      </div>
+
+      <div class="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-7 transition hover:border-yellow-400/40">
+        <div class="w-12 h-12 bg-emerald-400/10 border border-emerald-400/20 rounded-xl flex items-center justify-center mb-5">
+          <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+          </svg>
+        </div>
+        <h3 class="text-white font-bold text-sm uppercase tracking-wider mb-2">Nutrición &amp; Biometría Médica</h3>
+        <p class="text-zinc-400 text-xs leading-relaxed">
+          Cálculo de BMR (Harris-Benedict), gasto de mantenimiento y ajuste por objetivo: Definición (-400 kcal), Mantenimiento o Volumen (+350 kcal).
+        </p>
+      </div>
+
+      <div class="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-7 transition hover:border-yellow-400/40">
+        <div class="w-12 h-12 bg-blue-400/10 border border-blue-400/20 rounded-xl flex items-center justify-center mb-5">
+          <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+        </div>
+        <h3 class="text-white font-bold text-sm uppercase tracking-wider mb-2">Calendario Mensual de Hábitos</h3>
+        <p class="text-zinc-400 text-xs leading-relaxed">
+          Monitorea los días asistidos del mes actual con casillas interactivas para construir disciplina y consistencia deportiva sin perder la racha.
+        </p>
+      </div>
+
+      <div class="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-7 transition hover:border-yellow-400/40">
+        <div class="w-12 h-12 bg-purple-400/10 border border-purple-400/20 rounded-xl flex items-center justify-center mb-5">
+          <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+          </svg>
+        </div>
+        <h3 class="text-white font-bold text-sm uppercase tracking-wider mb-2">Tienda con Ticket de Caja</h3>
+        <p class="text-zinc-400 text-xs leading-relaxed">
+          Agrega suplementos al carrito digital, genera tu código de ticket único y paga presencialmente en recepción sin filas ni demoras.
+        </p>
+      </div>
+
+      <div class="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-7 transition hover:border-yellow-400/40">
+        <div class="w-12 h-12 bg-amber-400/10 border border-amber-400/20 rounded-xl flex items-center justify-center mb-5">
+          <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+          </svg>
+        </div>
+        <h3 class="text-white font-bold text-sm uppercase tracking-wider mb-2">Solicitud de Rutinas Personalizadas</h3>
+        <p class="text-zinc-400 text-xs leading-relaxed">
+          Envía tu solicitud indicando tus días y observaciones al entrenador para que te asigne un plan de hipertrofia o fuerza diseñado para ti.
+        </p>
+      </div>
+
+      <div class="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-7 transition hover:border-yellow-400/40">
+        <div class="w-12 h-12 bg-red-400/10 border border-red-400/20 rounded-xl flex items-center justify-center mb-5">
+          <svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+          </svg>
+        </div>
+        <h3 class="text-white font-bold text-sm uppercase tracking-wider mb-2">Control de Membresías y Alertas</h3>
+        <p class="text-zinc-400 text-xs leading-relaxed">
+          Indicador visual de membresía activa o vencida con recordatorios oportunos para renovar en recepción y no interrumpir tus entrenamientos.
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<!-- HORARIOS & DOMINGOS -->
+<section id="horarios" class="py-20 bg-zinc-950">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6">
+
+    <div class="bg-gradient-to-br from-zinc-900 to-zinc-950 border border-zinc-800 rounded-3xl p-8 sm:p-12 shadow-2xl relative overflow-hidden">
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+
+        <div>
+          <div class="inline-flex items-center space-x-2 bg-yellow-400/10 border border-yellow-400/30 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider text-yellow-400 mb-4">
+            <span>Horarios Oficiales</span>
+          </div>
+
+          <h3 class="text-2xl sm:text-3xl font-black uppercase text-white tracking-tight mb-4">
+            Entrena cuando <br><span class="text-yellow-400">mejor te convenga</span>
+          </h3>
+
+          <p class="text-zinc-400 text-xs sm:text-sm leading-relaxed mb-6">
+            Horario continuo de lunes a sábado desde muy temprano para que nunca falte tiempo para tu entrenamiento.
+          </p>
+
+          <div class="space-y-4">
+            <div class="flex items-start space-x-3 bg-zinc-900/80 p-3.5 rounded-xl border border-zinc-800">
+              <div class="text-yellow-400 text-lg">&#128338;</div>
+              <div>
+                <span class="text-xs font-bold uppercase text-white block">Lunes a Sábado</span>
+                <span class="text-xs text-zinc-400">5:00 AM &ndash; 11:00 PM (Horario Continuo)</span>
+              </div>
+            </div>
+
+            <div class="flex items-start space-x-3 bg-zinc-900/80 p-3.5 rounded-xl border border-yellow-400/30">
+              <div class="text-yellow-400 text-lg">&#9728;</div>
+              <div>
+                <div class="flex items-center space-x-2">
+                  <span class="text-xs font-bold uppercase text-yellow-400">Domingos (Horario Especial)</span>
+                  <span class="text-[9px] font-extrabold uppercase bg-yellow-400 text-zinc-950 px-2 py-0.5 rounded">S/ 10</span>
+                </div>
+                <span class="text-xs text-zinc-400 block mt-0.5">7:00 AM &ndash; 1:00 PM (No incluye membresía regular)</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Imagen Promocional de Domingos -->
+        <div class="flex justify-center">
+          <div class="relative max-w-sm rounded-2xl overflow-hidden border border-zinc-800 shadow-xl">
+            <img src="/img/gym/promo-domingos.jpg" alt="Horario Especial Domingos Infinite Force Gym" class="w-full h-auto object-cover">
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<!-- CONTACTO & UBICACIÓN REAL -->
+<section id="contacto" class="py-24 bg-zinc-900/40 border-t border-zinc-800/60">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+
+    <div class="text-center mb-16">
+      <span class="text-yellow-400 text-xs font-bold uppercase tracking-widest">Ubícanos y Contáctanos</span>
+      <h2 class="text-3xl sm:text-4xl font-black uppercase tracking-tight text-white mt-3">
+        Estamos en <span class="text-yellow-400">Sullana</span>
+      </h2>
+      <p class="text-zinc-400 mt-4 max-w-xl mx-auto text-sm">
+        Visítanos en nuestra sede o escríbenos directamente por WhatsApp para información de matrículas, promociones y planes corporativos.
+      </p>
+    </div>
+
+    <!-- Datos de Contacto Reales -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+
+      <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-6 text-center hover:border-yellow-400/40 transition">
+        <div class="w-12 h-12 bg-yellow-400/10 border border-yellow-400/20 rounded-xl flex items-center justify-center mx-auto mb-4">
+          <svg class="w-6 h-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          </svg>
+        </div>
+        <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-2">Dirección de la Sede</h4>
+        <p class="text-zinc-300 text-xs leading-relaxed font-medium">
+          Urb. Jardín 1ra Etapa <br>
+          Mz. E3 Lt. 4, Calle Las Flores <br>
+          <span class="text-yellow-400 font-bold">Sullana, Piura - Perú</span>
+        </p>
+      </div>
+
+      <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-6 text-center hover:border-emerald-400/40 transition">
+        <div class="w-12 h-12 bg-emerald-400/10 border border-emerald-400/20 rounded-xl flex items-center justify-center mx-auto mb-4">
+          <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+          </svg>
+        </div>
+        <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-2">Líneas de Atención</h4>
+        <div class="space-y-1.5 text-xs font-semibold">
+          <a href="https://wa.me/51942721276" target="_blank" rel="noopener noreferrer" class="block text-emerald-400 hover:text-emerald-300 transition">
+            +51 942 721 276
+          </a>
+          <a href="https://wa.me/51991075426" target="_blank" rel="noopener noreferrer" class="block text-emerald-400 hover:text-emerald-300 transition">
+            +51 991 075 426
+          </a>
+          <a href="https://wa.me/51984291710" target="_blank" rel="noopener noreferrer" class="block text-emerald-400 hover:text-emerald-300 transition">
+            +51 984 291 710
+          </a>
+        </div>
+      </div>
+
+      <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-6 text-center hover:border-blue-400/40 transition">
+        <div class="w-12 h-12 bg-blue-400/10 border border-blue-400/20 rounded-xl flex items-center justify-center mx-auto mb-4">
+          <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path>
+          </svg>
+        </div>
+        <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-2">Redes Sociales</h4>
+        <div class="space-y-2 text-xs">
+          <a
+            href="https://web.facebook.com/ginmacioinfiniteforce"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center space-x-1.5 text-blue-400 hover:text-blue-300 transition font-medium"
+          >
+            <span>Facebook Oficial</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+          </a>
+          <a
+            href="https://www.instagram.com/infiniteforcesullana"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="block text-pink-400 hover:text-pink-300 transition font-medium"
+          >
+            @infiniteforcesullana
+          </a>
+        </div>
+      </div>
+
+      <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-6 text-center hover:border-yellow-400/40 transition">
+        <div class="w-12 h-12 bg-yellow-400/10 border border-yellow-400/20 rounded-xl flex items-center justify-center mx-auto mb-4">
+          <svg class="w-6 h-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+          </svg>
+        </div>
+        <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-2">Correo Electrónico</h4>
+        <a
+          href="mailto:infiniteforcegym@gmail.com"
+          class="text-xs text-yellow-400 hover:underline break-all font-medium block"
+        >
+          infiniteforcegym@gmail.com
+        </a>
+        <span class="text-[10px] text-zinc-500 block mt-2">Consultas y soporte al socio</span>
+      </div>
+
+    </div>
+
+    <!-- Banner de llamado a WhatsApp -->
+    <div class="bg-gradient-to-r from-zinc-900 via-zinc-900 to-zinc-950 border border-zinc-800 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div class="text-center sm:text-left">
+        <h4 class="text-lg font-bold text-white uppercase tracking-wide">¿Tienes dudas o deseas inscribirte hoy?</h4>
+        <p class="text-xs text-zinc-400 mt-1">Escríbenos por WhatsApp y nuestro equipo de recepción en Sullana te responderá de inmediato.</p>
+      </div>
+      <a
+        href="https://wa.me/51942721276?text=Hola,%20quisiera%20consultar%20sobre%20las%20membres%C3%ADas%20de%20Infinite%20Force%20Gym"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black uppercase text-xs tracking-wider px-7 py-3.5 rounded-xl transition transform active:scale-95 shadow-lg shadow-emerald-500/20 whitespace-nowrap"
+      >
+        Conversar por WhatsApp
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="py-20 bg-zinc-950 relative overflow-hidden border-t border-zinc-900">
+  <div class="absolute inset-0 bg-gradient-to-r from-yellow-400/5 to-transparent pointer-events-none"></div>
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 text-center relative z-10">
+
+    <div class="w-16 h-16 rounded-full bg-black border-2 border-yellow-400 p-1 mx-auto mb-6 shadow-xl shadow-yellow-400/20">
+      <img src="/img/gym/logo-oficial-hd.jpg" alt="Infinite Force" class="w-full h-full object-cover rounded-full">
+    </div>
+
+    <h2 class="text-2xl sm:text-4xl font-black uppercase tracking-tight text-white mb-4">
+      Tu transformación comienza <span class="text-yellow-400">hoy</span>
+    </h2>
+    <p class="text-zinc-400 text-sm mb-8 max-w-lg mx-auto">
+      Accede con tu usuario y contraseña para marcar tu rutina de hoy, consultar tu plan nutricional y gestionar tus compras.
+    </p>
+
+    <button
+      type="button"
+      (click)="openAccess()"
+      class="inline-flex items-center space-x-2 bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-black uppercase tracking-wider text-sm px-10 py-4 rounded-xl transition transform active:scale-95 shadow-xl shadow-yellow-400/25 cursor-pointer"
+    >
+      <span>{{ isAuthenticated() ? 'Ir a mi Panel' : 'Ingresar a la Plataforma' }}</span>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+      </svg>
+    </button>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-zinc-950 border-t border-zinc-800/60 py-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+
+    <div class="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-zinc-800/60">
+
+      <div class="flex items-center space-x-3">
+        <div class="w-9 h-9 rounded-full bg-black border border-yellow-400/50 p-0.5">
+          <img src="/img/gym/logo-oficial-hd.jpg" alt="Infinite Force" class="w-full h-full object-cover rounded-full">
+        </div>
+        <div>
+          <span class="text-sm font-black tracking-wider text-white uppercase block leading-none">
+            Infinite <span class="text-yellow-400">Force</span> Gym
+          </span>
+          <span class="text-[10px] text-zinc-400 uppercase tracking-widest block mt-0.5">
+            Sullana, Piura - Perú
+          </span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-zinc-400">
+        <a href="#inicio" class="hover:text-yellow-400 transition-colors">Inicio</a>
+        <a href="#instalaciones" class="hover:text-yellow-400 transition-colors">Instalaciones</a>
+        <a href="#servicios" class="hover:text-yellow-400 transition-colors">Servicios</a>
+        <a href="#horarios" class="hover:text-yellow-400 transition-colors">Horarios</a>
+        <a href="#contacto" class="hover:text-yellow-400 transition-colors">Contacto</a>
+        <button
+          type="button"
+          (click)="openAccess()"
+          class="text-yellow-400 hover:text-yellow-300 font-extrabold transition-colors cursor-pointer"
+        >
+          {{ isAuthenticated() ? 'Ir a mi Panel' : 'Iniciar Sesión' }}
+        </button>
+      </div>
+
+    </div>
+
+    <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-zinc-500 gap-3">
+      <p>&copy; 2026 Infinite Force Gym &bull; Todos los derechos reservados.</p>
+      <p>Urb. Jardín 1ra Etapa Mz. E3 Lt. 4, Calle Las Flores &bull; Sullana</p>
+    </div>
+
+  </div>
+</footer>
+
+@if (loginModalOpen()) {
+  <app-login [modalMode]="true" (closed)="loginModalOpen.set(false)" />
+}

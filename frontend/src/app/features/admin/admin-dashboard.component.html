@@ -1,0 +1,588 @@
+<div class="min-h-screen bg-zinc-900 text-zinc-100 flex flex-col font-sans antialiased">
+
+  <!-- Header Superior Unificado -->
+  <header class="bg-zinc-950/90 backdrop-blur border-b border-zinc-800 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 sm:h-20 py-2 sm:py-0 flex items-center justify-between flex-wrap gap-2">
+      <div class="flex items-center space-x-3">
+        <div class="w-11 h-11 rounded-full bg-black border-2 border-yellow-400 p-0.5 flex items-center justify-center shadow-md">
+          <img src="/img/logo.png" alt="Infinite Force Gym" class="w-full h-full object-contain rounded-full">
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-wider uppercase text-white block leading-none">
+            PANEL DE ADMINISTRACIÓN GENERAL
+          </h1>
+          <span class="text-[10px] font-semibold uppercase tracking-widest text-zinc-400">
+            Infinite Force Gym &bull; <span class="text-yellow-400">Gestión Centralizada y Financiera</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3">
+        <div class="text-right hidden sm:block mr-1">
+          <p class="text-sm font-bold text-white uppercase">{{ currentUser()?.nombre }}</p>
+          <p class="text-xs text-zinc-400 font-mono">{{ currentUser()?.email }}</p>
+        </div>
+        <button
+          type="button"
+          (click)="logout()"
+          class="px-4 py-2 text-xs font-bold uppercase tracking-wider bg-zinc-800/80 hover:bg-red-950 text-zinc-300 hover:text-red-300 border border-zinc-700 hover:border-red-800 rounded-xl transition cursor-pointer"
+        >
+          Cerrar Sesión
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Feedback Global -->
+    @if (feedbackMessage()) {
+      <div
+        class="p-4 rounded-xl border text-xs font-semibold flex items-center justify-between"
+        [class]="feedbackType() === 'success'
+          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+          : 'bg-red-500/10 border-red-500/30 text-red-300'"
+      >
+        <span>{{ feedbackMessage() }}</span>
+        <button type="button" (click)="feedbackMessage.set(null)" class="text-zinc-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+    }
+
+    <!-- 6 Tarjetas de Métricas Superiores Siempre Visibles -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div class="bg-zinc-800/50 border border-zinc-800 rounded-xl p-5 shadow-md">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Socios</p>
+        <p class="text-3xl font-extrabold font-mono text-white mt-2">{{ metricas().totalSocios }}</p>
+      </div>
+
+      <div class="bg-zinc-800/50 border border-zinc-800 rounded-xl p-5 shadow-md">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Membresías Activas</p>
+        <p class="text-3xl font-extrabold font-mono text-emerald-400 mt-2">{{ metricas().membresiasActivas }}</p>
+      </div>
+
+      <div class="bg-zinc-800/50 border border-zinc-800 rounded-xl p-5 shadow-md">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Productos</p>
+        <p class="text-3xl font-extrabold font-mono text-yellow-400 mt-2">{{ metricas().totalProductos }}</p>
+      </div>
+
+      <div class="bg-zinc-800/50 border border-zinc-800 rounded-xl p-5 shadow-md">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Unidades en Stock</p>
+        <p class="text-3xl font-extrabold font-mono text-white mt-2">{{ metricas().totalUnidadesStock }}</p>
+      </div>
+
+      <div class="bg-zinc-800/50 border border-zinc-800 rounded-xl p-5 shadow-md">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Tickets por Cobrar</p>
+        <p class="text-3xl font-extrabold font-mono text-amber-400 mt-2">{{ metricas().pedidosPendientes }}</p>
+      </div>
+
+      <div class="bg-zinc-800/50 border border-emerald-500/30 rounded-xl p-5 shadow-md">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Ingresos Recaudados (S/)</p>
+        <p class="text-2xl font-extrabold font-mono text-emerald-400 mt-2">
+          S/ {{ metricas().ingresosRecaudados | number: '1.2-2' }}
+        </p>
+      </div>
+    </section>
+
+    <!-- Navegación por 4 Pestañas -->
+    <div class="flex flex-wrap gap-2 border-b border-zinc-800 pb-4">
+      <button
+        type="button"
+        (click)="activeTab.set('socios')"
+        class="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+        [class]="activeTab() === 'socios' ? 'bg-yellow-400 text-zinc-950' : 'bg-zinc-800/70 text-zinc-300'"
+      >
+        1. Socios y Membresías
+      </button>
+
+      <button
+        type="button"
+        (click)="activeTab.set('inventario')"
+        class="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+        [class]="activeTab() === 'inventario' ? 'bg-yellow-400 text-zinc-950' : 'bg-zinc-800/70 text-zinc-300'"
+      >
+        2. Inventario
+      </button>
+
+      <button
+        type="button"
+        (click)="activeTab.set('caja')"
+        class="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+        [class]="activeTab() === 'caja' ? 'bg-yellow-400 text-zinc-950' : 'bg-zinc-800/70 text-zinc-300'"
+      >
+        3. Caja y Despacho
+      </button>
+
+      <button
+        type="button"
+        (click)="activeTab.set('registro')"
+        class="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+        [class]="activeTab() === 'registro' ? 'bg-yellow-400 text-zinc-950' : 'bg-zinc-800/70 text-zinc-300'"
+      >
+        4. Nuevo Registro
+      </button>
+    </div>
+
+    <!-- TAB 1: Socios y Membresías -->
+    @if (activeTab() === 'socios') {
+      <section class="bg-zinc-800/50 border border-zinc-800 rounded-2xl overflow-hidden shadow-lg">
+        <div class="px-6 py-4 border-b border-zinc-800 flex items-center justify-between">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-white">Afiliados y Staff</h2>
+          <span class="text-xs font-mono text-zinc-400">{{ usuarios().length }} usuarios</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-zinc-950/60 border-b border-zinc-800 text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                <th class="px-6 py-3.5">Nombre / Email</th>
+                <th class="px-6 py-3.5">Rol</th>
+                <th class="px-6 py-3.5">Membresía</th>
+                <th class="px-6 py-3.5">Vencimiento</th>
+                <th class="px-6 py-3.5">Estado</th>
+                <th class="px-6 py-3.5 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-800/70 text-xs">
+              @for (u of usuarios(); track u.id) {
+                <tr class="hover:bg-zinc-800/40 transition-colors">
+                  <td class="px-6 py-4">
+                    <p class="font-bold text-white text-sm">{{ u.nombre }}</p>
+                    <p class="text-zinc-400 font-mono">{{ u.email }}</p>
+                  </td>
+                  <td class="px-6 py-4 uppercase font-bold text-yellow-400">{{ u.rol }}</td>
+                  <td class="px-6 py-4 text-zinc-200">{{ u.membresiaTipo }}</td>
+                  <td class="px-6 py-4 font-mono text-zinc-300">{{ u.fechaVencimiento }}</td>
+                  <td class="px-6 py-4">
+                    <span
+                      class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border"
+                      [class]="u.membresiaEstado === 'Activa'
+                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                        : 'bg-red-500/10 text-red-400 border-red-500/30'"
+                    >
+                      {{ u.membresiaEstado }}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 text-right">
+                    <button
+                      type="button"
+                      (click)="abrirModalRenovar(u)"
+                      class="px-3.5 py-2 rounded-xl text-[11px] font-extrabold uppercase tracking-wider bg-yellow-400 hover:bg-yellow-300 text-zinc-950 transition cursor-pointer"
+                    >
+                      Renovar Membresía
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    <!-- TAB 2: Inventario -->
+    @if (activeTab() === 'inventario') {
+      <section class="bg-zinc-800/50 border border-zinc-800 rounded-2xl overflow-hidden shadow-lg">
+        <div class="px-6 py-4 border-b border-zinc-800 flex items-center justify-between">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-white">Inventario de Tienda</h2>
+          <span class="text-xs font-mono text-zinc-400">{{ productos().length }} productos</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-zinc-950/60 border-b border-zinc-800 text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                <th class="px-6 py-3.5">Producto</th>
+                <th class="px-6 py-3.5">Categoría</th>
+                <th class="px-6 py-3.5">Precio</th>
+                <th class="px-6 py-3.5">Stock</th>
+                <th class="px-6 py-3.5 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-800/70 text-xs">
+              @for (p of productos(); track p.id) {
+                <tr class="hover:bg-zinc-800/40 transition-colors">
+                  <td class="px-6 py-4">
+                    <div class="flex items-center gap-3">
+                      <div class="w-11 h-11 rounded-lg bg-zinc-950 border border-zinc-700 overflow-hidden flex items-center justify-center shrink-0">
+                        @if (resolveImage(p.imagenUrl)) {
+                          <img [src]="resolveImage(p.imagenUrl)" [alt]="p.nombre" class="w-full h-full object-cover" />
+                        } @else {
+                          <span class="text-zinc-600 text-[10px] font-mono">N/A</span>
+                        }
+                      </div>
+                      <span class="font-bold text-white text-sm">{{ p.nombre }}</span>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4 text-yellow-400 font-semibold">{{ p.categoria }}</td>
+                  <td class="px-6 py-4 font-mono font-bold text-emerald-400">S/ {{ p.precio | number: '1.2-2' }}</td>
+                  <td class="px-6 py-4">
+                    <span
+                      class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-mono font-bold border"
+                      [class]="p.stock > 5
+                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                        : p.stock > 0
+                          ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                          : 'bg-red-500/10 text-red-400 border-red-500/30'"
+                    >
+                      {{ p.stock }} uds.
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 text-right">
+                    <button
+                      type="button"
+                      (click)="abrirModalStock(p)"
+                      class="px-3.5 py-2 rounded-xl text-[11px] font-extrabold uppercase tracking-wider bg-zinc-900 hover:bg-zinc-700 text-yellow-400 border border-zinc-700 transition cursor-pointer"
+                    >
+                      Gestionar Stock
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    <!-- TAB 3: Caja y Despacho -->
+    @if (activeTab() === 'caja') {
+      <section class="bg-zinc-800/50 border border-zinc-800 rounded-2xl overflow-hidden shadow-lg">
+        <div class="px-6 py-4 border-b border-zinc-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-white">Caja y Despacho de Tickets</h2>
+            <p class="text-xs text-zinc-400">Busca por código IFG-XXXX para revisar artículos y confirmar cobro.</p>
+          </div>
+          <input
+            type="text"
+            [value]="ticketSearch()"
+            (input)="ticketSearch.set($any($event.target).value)"
+            placeholder="Buscar código (ej. IFG-1234)..."
+            class="bg-zinc-950 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-2 text-xs text-white font-mono outline-none w-full sm:w-64"
+          />
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-zinc-950/60 border-b border-zinc-800 text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                <th class="px-6 py-3.5">Ticket</th>
+                <th class="px-6 py-3.5">Socio</th>
+                <th class="px-6 py-3.5">Método / Total</th>
+                <th class="px-6 py-3.5">Estado</th>
+                <th class="px-6 py-3.5 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-800/70 text-xs">
+              @for (ped of filteredPedidos(); track ped.id) {
+                <tr class="hover:bg-zinc-800/40 transition-colors">
+                  <td class="px-6 py-4">
+                    <p class="font-mono font-extrabold text-yellow-400 text-sm">{{ ped.codigoTicket }}</p>
+                    <p class="text-zinc-500 font-mono">{{ ped.fecha }}</p>
+                  </td>
+                  <td class="px-6 py-4">
+                    <p class="font-bold text-white">{{ ped.socioNombre }}</p>
+                    <p class="text-zinc-400 font-mono">{{ ped.socioEmail }}</p>
+                  </td>
+                  <td class="px-6 py-4">
+                    <p class="font-mono font-bold text-emerald-400 text-sm">S/ {{ ped.total | number: '1.2-2' }}</p>
+                    <p class="text-zinc-400">{{ ped.metodoPago }}</p>
+                  </td>
+                  <td class="px-6 py-4">
+                    <span
+                      class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border"
+                      [class]="ped.estado === 'Pagado'
+                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                        : ped.estado === 'Cancelado'
+                          ? 'bg-red-500/10 text-red-400 border-red-500/30'
+                          : 'bg-amber-500/10 text-amber-400 border-amber-500/30'"
+                    >
+                      {{ ped.estado }}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 text-right space-x-2">
+                    <button
+                      type="button"
+                      (click)="verArticulosPedido(ped.id)"
+                      class="px-3 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider bg-zinc-900 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 cursor-pointer"
+                    >
+                      Ver artículos
+                    </button>
+                    @if (ped.estado === 'Pendiente de Pago') {
+                      <button
+                        type="button"
+                        (click)="cobrarPedido(ped.id)"
+                        class="px-3 py-2 rounded-xl text-[11px] font-extrabold uppercase tracking-wider bg-emerald-400 hover:bg-emerald-300 text-zinc-950 cursor-pointer"
+                      >
+                        Cobrar y Entregar
+                      </button>
+                      <button
+                        type="button"
+                        (click)="cancelarPedido(ped.id)"
+                        class="px-3 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider bg-red-950/70 hover:bg-red-900 text-red-300 border border-red-800/70 cursor-pointer"
+                      >
+                        Cancelar Ticket
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    <!-- TAB 4: Nuevo Registro -->
+    @if (activeTab() === 'registro') {
+      <section class="space-y-6">
+        <div class="flex gap-2">
+          <button
+            type="button"
+            (click)="registroSubTab.set('usuario')"
+            class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer"
+            [class.bg-emerald-400]="registroSubTab() === 'usuario'"
+            [class.text-zinc-950]="registroSubTab() === 'usuario'"
+            [class.bg-zinc-800]="registroSubTab() !== 'usuario'"
+            [class.text-zinc-300]="registroSubTab() !== 'usuario'"
+          >
+            Nuevo Socio / Entrenador
+          </button>
+          <button
+            type="button"
+            (click)="registroSubTab.set('producto')"
+            class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer"
+            [class.bg-emerald-400]="registroSubTab() === 'producto'"
+            [class.text-zinc-950]="registroSubTab() === 'producto'"
+            [class.bg-zinc-800]="registroSubTab() !== 'producto'"
+            [class.text-zinc-300]="registroSubTab() !== 'producto'"
+          >
+            Nuevo Producto
+          </button>
+        </div>
+
+        <!-- Sub-tab: Nuevo Socio / Entrenador -->
+        @if (registroSubTab() === 'usuario') {
+          <form [formGroup]="socioForm" (ngSubmit)="registrarSocio()" class="bg-zinc-800/50 border border-zinc-800 rounded-2xl p-6 max-w-2xl space-y-4 shadow-lg">
+            <h3 class="text-base font-extrabold uppercase text-white">Alta de Socio o Entrenador</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-zinc-300 mb-1.5">Nombre Completo</label>
+                <input type="text" formControlName="nombre" class="w-full bg-zinc-900 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-zinc-300 mb-1.5">Correo Electrónico</label>
+                <input type="email" formControlName="email" class="w-full bg-zinc-900 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-zinc-300 mb-1.5">Contraseña Inicial (mín. 6)</label>
+                <input type="password" formControlName="password" class="w-full bg-zinc-900 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-zinc-300 mb-1.5">Rol</label>
+                <select formControlName="rol" class="w-full bg-zinc-900 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                  <option value="socio">Socio</option>
+                  <option value="entrenador">Entrenador</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold uppercase text-zinc-300 mb-1.5">Plan de Membresía Inicial</label>
+                <select formControlName="tipoMembresia" class="w-full bg-zinc-900 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                  <option value="Mensual">Mensual (30 días)</option>
+                  <option value="Anual">Anual VIP (365 días)</option>
+                </select>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              [disabled]="submitting()"
+              class="bg-yellow-400 hover:bg-yellow-300 disabled:opacity-50 text-zinc-950 font-extrabold px-6 py-3 rounded-xl text-xs uppercase tracking-wider cursor-pointer"
+            >
+              {{ submitting() ? 'Registrando...' : 'Registrar Usuario y Activar Membresía' }}
+            </button>
+          </form>
+        }
+
+        <!-- Sub-tab: Nuevo Producto -->
+        @if (registroSubTab() === 'producto') {
+          <form [formGroup]="productoForm" (ngSubmit)="crearProducto()" class="bg-zinc-800/50 border border-zinc-800 rounded-2xl p-6 max-w-2xl space-y-4 shadow-lg">
+            <h3 class="text-base font-extrabold uppercase text-white">Nuevo Producto en Tienda</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-zinc-300 mb-1.5">Nombre del Producto</label>
+                <input type="text" formControlName="nombre" class="w-full bg-zinc-900 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-zinc-300 mb-1.5">Categoría</label>
+                <select formControlName="categoria" class="w-full bg-zinc-900 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                  @for (cat of categorias; track cat) {
+                    <option [value]="cat">{{ cat }}</option>
+                  }
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-zinc-300 mb-1.5">Precio (S/)</label>
+                <input type="number" step="0.01" formControlName="precio" class="w-full bg-zinc-900 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-2.5 text-sm text-white font-mono outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-zinc-300 mb-1.5">Stock Inicial</label>
+                <input type="number" formControlName="stock" class="w-full bg-zinc-900 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-2.5 text-sm text-white font-mono outline-none" />
+              </div>
+            </div>
+
+            <!-- Zona de Subida de Imagen con Preview -->
+            <div class="space-y-2">
+              <label class="block text-xs font-bold uppercase text-zinc-300">
+                Fotografía del Producto (JPG, PNG, WEBP &bull; Máx. 3 MB)
+              </label>
+              <input
+                type="file"
+                accept=".jpg,.jpeg,.png,.webp"
+                (change)="onFileSelected($event)"
+                class="block w-full text-xs text-zinc-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:uppercase file:bg-zinc-900 file:text-yellow-400 hover:file:bg-zinc-700 cursor-pointer"
+              />
+              @if (imagePreviewUrl()) {
+                <div class="mt-2 w-32 h-32 rounded-xl overflow-hidden border border-yellow-400/50 bg-zinc-950">
+                  <img [src]="imagePreviewUrl()" alt="Previsualización" class="w-full h-full object-cover" />
+                </div>
+              }
+            </div>
+
+            <button
+              type="submit"
+              [disabled]="submitting()"
+              class="bg-yellow-400 hover:bg-yellow-300 disabled:opacity-50 text-zinc-950 font-extrabold px-6 py-3 rounded-xl text-xs uppercase tracking-wider cursor-pointer"
+            >
+              {{ submitting() ? 'Guardando Producto...' : 'Crear Producto en Inventario' }}
+            </button>
+          </form>
+        }
+      </section>
+    }
+  </main>
+
+  <!-- Modal: Renovar Membresía -->
+  @if (selectedUsuarioRenovar()) {
+    <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-white uppercase">
+            Renovar a <span class="text-yellow-400">{{ selectedUsuarioRenovar()?.nombre }}</span>
+          </h3>
+          <button type="button" (click)="selectedUsuarioRenovar.set(null)" class="text-zinc-400 hover:text-white cursor-pointer">✕</button>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-bold uppercase text-zinc-300">Plan de Renovación</label>
+          <select
+            [value]="renovarTipo()"
+            (change)="renovarTipo.set($any($event.target).value)"
+            class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white outline-none"
+          >
+            <option value="Mensual">Mensual (+30 días)</option>
+            <option value="Anual">Anual VIP (+365 días)</option>
+          </select>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" (click)="selectedUsuarioRenovar.set(null)" class="px-4 py-2 rounded-xl text-xs font-bold uppercase bg-zinc-800 text-zinc-300 cursor-pointer">
+            Cancelar
+          </button>
+          <button type="button" (click)="confirmarRenovacion()" class="px-5 py-2 rounded-xl text-xs font-extrabold uppercase bg-yellow-400 text-zinc-950 cursor-pointer">
+            Confirmar Renovación
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal: Gestionar Stock -->
+  @if (selectedProductoStock()) {
+    <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-white uppercase">
+            Stock: <span class="text-yellow-400">{{ selectedProductoStock()?.nombre }}</span>
+          </h3>
+          <button type="button" (click)="selectedProductoStock.set(null)" class="text-zinc-400 hover:text-white cursor-pointer">✕</button>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-bold uppercase text-zinc-300">Nuevo Stock Disponible</label>
+          <input
+            type="number"
+            min="0"
+            [value]="nuevoStockValor()"
+            (input)="nuevoStockValor.set(+$any($event.target).value)"
+            class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white font-mono outline-none"
+          />
+        </div>
+
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" (click)="selectedProductoStock.set(null)" class="px-4 py-2 rounded-xl text-xs font-bold uppercase bg-zinc-800 text-zinc-300 cursor-pointer">
+            Cancelar
+          </button>
+          <button type="button" (click)="confirmarStock()" class="px-5 py-2 rounded-xl text-xs font-extrabold uppercase bg-yellow-400 text-zinc-950 cursor-pointer">
+            Guardar Stock
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal: Ver Artículos del Pedido -->
+  @if (pedidoDetalleModal()) {
+    <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+          <div>
+            <h3 class="text-lg font-extrabold text-yellow-400 font-mono">{{ pedidoDetalleModal()?.codigoTicket }}</h3>
+            <p class="text-xs text-zinc-400">Estado: {{ pedidoDetalleModal()?.estado }}</p>
+          </div>
+          <button type="button" (click)="pedidoDetalleModal.set(null)" class="text-zinc-400 hover:text-white cursor-pointer">✕</button>
+        </div>
+
+        <div class="space-y-2.5 max-h-64 overflow-y-auto">
+          @for (art of pedidoDetalleModal()?.articulos ?? []; track art.nombre) {
+            <div class="bg-zinc-800/60 border border-zinc-800 rounded-xl p-3 flex items-center justify-between text-xs">
+              <div>
+                <p class="font-bold text-white">{{ art.cantidad }}x {{ art.nombre }}</p>
+                <p class="text-zinc-400">{{ art.categoria }} &bull; S/ {{ art.precioUnitario | number: '1.2-2' }} c/u</p>
+              </div>
+              <span class="font-mono font-bold text-emerald-400">S/ {{ art.subtotal | number: '1.2-2' }}</span>
+            </div>
+          }
+        </div>
+
+        <div class="border-t border-zinc-800 pt-3 flex items-center justify-between">
+          <span class="text-sm font-extrabold uppercase text-white">
+            Total: <span class="font-mono text-yellow-400">S/ {{ pedidoDetalleModal()?.total | number: '1.2-2' }}</span>
+          </span>
+          <div class="flex gap-2">
+            <button type="button" (click)="pedidoDetalleModal.set(null)" class="px-4 py-2 rounded-xl text-xs font-bold uppercase bg-zinc-800 text-zinc-300 cursor-pointer">
+              Cerrar
+            </button>
+            @if (pedidoDetalleModal()?.estado === 'Pendiente de Pago') {
+              <button
+                type="button"
+                (click)="cancelarPedido(pedidoDetalleModal()!.pedidoId, true)"
+                class="px-4 py-2 rounded-xl text-xs font-bold uppercase bg-red-950/70 hover:bg-red-900 text-red-300 border border-red-800/70 cursor-pointer"
+              >
+                Cancelar Ticket
+              </button>
+              <button
+                type="button"
+                (click)="cobrarPedido(pedidoDetalleModal()!.pedidoId, true)"
+                class="px-4 py-2 rounded-xl text-xs font-extrabold uppercase bg-emerald-400 hover:bg-emerald-300 text-zinc-950 cursor-pointer"
+              >
+                Cobrar y Entregar
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,304 @@
+<div class="space-y-10">
+  <!-- Header con Botón de Carrito -->
+  <div class="pb-6 border-b border-zinc-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white uppercase">
+        Tienda Oficial <span class="text-yellow-400">Infinite Force</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+        Suplementación, accesorios y equipamiento con retiro y pago presencial en recepción.
+      </p>
+    </div>
+
+    <div class="flex items-center gap-3 self-start sm:self-center">
+      <button
+        type="button"
+        (click)="cartModalOpen.set(true)"
+        class="relative bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-extrabold px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider transition shadow-md inline-flex items-center gap-2 cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        Carrito
+        @if (cartService.totalItems() > 0) {
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-mono bg-zinc-950 text-yellow-400">
+            {{ cartService.totalItems() }}
+          </span>
+        }
+      </button>
+
+      <a
+        routerLink="/socio-dashboard"
+        class="px-4 py-2.5 text-xs font-bold uppercase tracking-wider bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 rounded-xl transition"
+      >
+        Dashboard
+      </a>
+    </div>
+  </div>
+
+  <!-- Alerta -->
+  @if (feedbackMessage()) {
+    <div
+      class="p-4 rounded-xl border text-xs font-semibold flex items-center justify-between"
+      [class]="feedbackType() === 'success'
+        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+        : 'bg-red-500/10 border-red-500/30 text-red-300'"
+    >
+      <span>{{ feedbackMessage() }}</span>
+      <button type="button" (click)="feedbackMessage.set(null)" class="text-zinc-400 hover:text-white cursor-pointer">✕</button>
+    </div>
+  }
+
+  <!-- Grid de Productos -->
+  @if (loadingProductos()) {
+    <div class="bg-zinc-800/50 border border-zinc-800 rounded-2xl p-8 text-center text-sm text-zinc-400">
+      Cargando catálogo de productos...
+    </div>
+  } @else if (productos().length === 0) {
+    <div class="bg-zinc-800/50 border border-zinc-800 rounded-2xl p-8 text-center text-sm text-zinc-400">
+      No hay productos con stock disponible en este momento.
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      @for (prod of productos(); track prod.id) {
+        <div class="bg-zinc-800/50 border border-zinc-800 hover:border-yellow-400/40 rounded-2xl overflow-hidden shadow-lg flex flex-col justify-between transition-all">
+          <!-- Imagen o Fallback SVG -->
+          <div class="h-48 bg-zinc-950/70 border-b border-zinc-800 flex items-center justify-center relative overflow-hidden">
+            @if (resolveImage(prod.imagenUrl)) {
+              <img
+                [src]="resolveImage(prod.imagenUrl)"
+                [alt]="prod.nombre"
+                class="w-full h-full object-cover"
+              />
+            } @else {
+              <svg class="w-16 h-16 text-zinc-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+            }
+
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-zinc-950/90 text-yellow-400 border border-yellow-400/30">
+              {{ prod.categoria }}
+            </span>
+          </div>
+
+          <!-- Info -->
+          <div class="p-5 space-y-4 flex-1 flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <h2 class="text-base font-extrabold text-white leading-snug">{{ prod.nombre }}</h2>
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-xl font-extrabold font-mono text-emerald-400">
+                  S/ {{ prod.precio | number: '1.2-2' }}
+                </span>
+                <span class="text-xs font-mono text-zinc-400">
+                  Stock: <strong class="text-zinc-200">{{ prod.stock }}</strong>
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              (click)="agregarAlCarrito(prod)"
+              class="w-full py-2.5 px-4 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all shadow-md cursor-pointer"
+              [class.bg-emerald-400]="addedProductId() === prod.id"
+              [class.text-zinc-950]="true"
+              [class.bg-yellow-400]="addedProductId() !== prod.id"
+              [class.hover:bg-yellow-300]="addedProductId() !== prod.id"
+            >
+              {{ addedProductId() === prod.id ? '¡Añadido al carrito!' : 'Añadir al carrito' }}
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Mis Tickets de Compra -->
+  <section class="bg-zinc-800/50 border border-zinc-800 rounded-2xl overflow-hidden shadow-lg">
+    <div class="px-6 py-4 border-b border-zinc-800 flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-extrabold uppercase tracking-wider text-white">
+          Mis Tickets de Compra
+        </h2>
+        <p class="text-xs text-zinc-400">Presenta tu código IFG-XXXX en recepción para cancelar y recoger tus artículos.</p>
+      </div>
+      <button
+        type="button"
+        (click)="cargarPedidos()"
+        class="px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-zinc-900 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition cursor-pointer"
+      >
+        Actualizar
+      </button>
+    </div>
+
+    @if (pedidos().length === 0) {
+      <div class="p-8 text-center text-sm text-zinc-400">
+        Todavía no tienes tickets de compra registrados.
+      </div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-zinc-950/60 border-b border-zinc-800 text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+              <th class="px-6 py-3.5">Código Ticket</th>
+              <th class="px-6 py-3.5">Método de Pago</th>
+              <th class="px-6 py-3.5">Total</th>
+              <th class="px-6 py-3.5">Estado</th>
+              <th class="px-6 py-3.5 text-right">Fecha</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-800/70 text-xs">
+            @for (ped of pedidos(); track ped.id) {
+              <tr class="hover:bg-zinc-800/40 transition-colors">
+                <td class="px-6 py-4 font-mono font-extrabold text-yellow-400 text-sm">{{ ped.codigoTicket }}</td>
+                <td class="px-6 py-4 text-zinc-300">{{ ped.metodoPago }}</td>
+                <td class="px-6 py-4 font-mono font-bold text-white">S/ {{ ped.total | number: '1.2-2' }}</td>
+                <td class="px-6 py-4">
+                  <span
+                    class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border"
+                    [class]="ped.estado === 'Pagado'
+                      ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                      : ped.estado === 'Cancelado'
+                        ? 'bg-red-500/10 text-red-400 border-red-500/30'
+                        : 'bg-amber-500/10 text-amber-400 border-amber-500/30'"
+                  >
+                    {{ ped.estado }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-right font-mono text-zinc-400">{{ ped.fecha }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <!-- Modal Carrito -->
+  @if (cartModalOpen()) {
+    <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 max-h-[90vh] flex flex-col">
+        <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+          <h3 class="text-lg font-extrabold text-white uppercase">
+            Tu <span class="text-yellow-400">Carrito</span>
+          </h3>
+          <button type="button" (click)="cartModalOpen.set(false)" class="text-zinc-400 hover:text-white cursor-pointer">✕</button>
+        </div>
+
+        @if (cartService.items().length === 0) {
+          <div class="py-8 text-center text-sm text-zinc-400">
+            Tu carrito está vacío. Añade productos desde el catálogo.
+          </div>
+        } @else {
+          <div class="space-y-3 overflow-y-auto pr-1 flex-1">
+            @for (item of cartService.items(); track item.id) {
+              <div class="bg-zinc-800/60 border border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-white truncate">{{ item.nombre }}</p>
+                  <p class="text-xs font-mono text-emerald-400">
+                    S/ {{ item.precio | number: '1.2-2' }} c/u &bull; Subtotal: S/ {{ (item.precio * item.cantidad) | number: '1.2-2' }}
+                  </p>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    (click)="cartService.decrement(item.id)"
+                    class="w-7 h-7 rounded-lg bg-zinc-900 border border-zinc-700 text-white font-bold hover:bg-zinc-700 cursor-pointer"
+                  >-</button>
+                  <span class="w-6 text-center text-xs font-mono font-bold text-white">{{ item.cantidad }}</span>
+                  <button
+                    type="button"
+                    (click)="cartService.increment(item.id)"
+                    class="w-7 h-7 rounded-lg bg-zinc-900 border border-zinc-700 text-white font-bold hover:bg-zinc-700 cursor-pointer"
+                  >+</button>
+                  <button
+                    type="button"
+                    (click)="cartService.remove(item.id)"
+                    class="ml-1 px-2 py-1 rounded-lg text-[11px] bg-red-950/60 text-red-300 border border-red-800/50 hover:bg-red-900 cursor-pointer"
+                  >✕</button>
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="border-t border-zinc-800 pt-4 space-y-4">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+                Método de Pago Presencial
+              </label>
+              <select
+                [value]="metodoPago()"
+                (change)="metodoPago.set($any($event.target).value)"
+                class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none"
+              >
+                @for (m of metodosPago; track m) {
+                  <option [value]="m">{{ m }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="flex items-center justify-between text-base font-extrabold">
+              <span class="text-zinc-300 uppercase">Total a Pagar</span>
+              <span class="text-2xl font-mono text-yellow-400">S/ {{ cartService.totalPrice() | number: '1.2-2' }}</span>
+            </div>
+
+            <button
+              type="button"
+              [disabled]="checkingOut()"
+              (click)="confirmarCheckout()"
+              class="w-full bg-yellow-400 hover:bg-yellow-300 disabled:opacity-50 text-zinc-950 font-extrabold py-3 rounded-xl text-xs uppercase tracking-wider transition shadow-md cursor-pointer"
+            >
+              {{ checkingOut() ? 'Generando Ticket...' : 'Confirmar y Generar Ticket' }}
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Modal Ticket Digital -->
+  @if (ticketGenerado()) {
+    <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-zinc-900 border-2 border-yellow-400/60 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
+        <div class="text-center space-y-2 border-b border-zinc-800 pb-4">
+          <span class="inline-flex px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+            Ticket Generado
+          </span>
+          <h3 class="text-3xl font-extrabold font-mono text-yellow-400 tracking-wider">
+            {{ ticketGenerado()?.codigoTicket }}
+          </h3>
+          <p class="text-xs text-zinc-400">
+            {{ ticketGenerado()?.socioNombre }} &bull; {{ ticketGenerado()?.fecha }}
+          </p>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          @for (it of ticketGenerado()?.items ?? []; track it.productoId) {
+            <div class="flex justify-between text-zinc-200">
+              <span>{{ it.cantidad }}x {{ it.nombre }}</span>
+              <span class="font-mono font-bold">S/ {{ it.subtotal | number: '1.2-2' }}</span>
+            </div>
+          }
+          <div class="border-t border-zinc-800 pt-2 flex justify-between text-sm font-extrabold text-white">
+            <span>Total ({{ ticketGenerado()?.metodoPago }})</span>
+            <span class="font-mono text-emerald-400">S/ {{ ticketGenerado()?.total | number: '1.2-2' }}</span>
+          </div>
+        </div>
+
+        <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-xs text-amber-200 text-center">
+          Acércate a recepción con tu código <strong>{{ ticketGenerado()?.codigoTicket }}</strong> para realizar el pago presencial y retirar tus productos.
+        </div>
+
+        <button
+          type="button"
+          (click)="ticketGenerado.set(null)"
+          class="w-full bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-extrabold py-2.5 rounded-xl text-xs uppercase tracking-wider cursor-pointer"
+        >
+          Entendido
+        </button>
+      </div>
+    </div>
+  }
+</div>

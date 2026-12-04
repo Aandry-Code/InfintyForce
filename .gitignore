@@ -1,0 +1,20 @@
+# Entorno y secretos
+.env
+**/.env
+*.log
+
+# Backend / Java / Maven
+backend/target/
+backend/.apt_generated/
+backend/.apt_generated_tests/
+backend/uploads/productos/*
+
+# Frontend / Node / Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+
+# Sistema
+.DS_Store
+Thumbs.db

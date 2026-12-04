@@ -1,0 +1,573 @@
+<div class="min-h-screen bg-zinc-900 text-zinc-100 flex flex-col font-sans antialiased">
+
+  <!-- Header Superior Unificado -->
+  <header class="bg-zinc-950/90 backdrop-blur border-b border-zinc-800 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 sm:h-20 py-2 sm:py-0 flex items-center justify-between flex-wrap gap-2">
+      <div class="flex items-center space-x-3 group">
+        <div class="w-11 h-11 rounded-full bg-black border-2 border-yellow-400 p-0.5 flex items-center justify-center shadow-md">
+          <img src="/img/logo.png" alt="Infinite Force Gym" class="w-full h-full object-contain rounded-full">
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-wider uppercase text-white block leading-none">
+            PANEL DE ENTRENADORES Y PREPARACIÓN FÍSICA
+          </h1>
+          <span class="text-[10px] font-semibold uppercase tracking-widest text-zinc-400">
+            Infinite Force Gym &bull; <span class="text-yellow-400">Prescripción y Control Deportivo</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3">
+        <div class="text-right hidden sm:block mr-1">
+          <p class="text-sm font-bold text-white uppercase">{{ currentUser()?.nombre }}</p>
+          <p class="text-xs text-zinc-400 font-mono">{{ currentUser()?.email }}</p>
+        </div>
+        <a
+          routerLink="/socio-dashboard"
+          class="bg-yellow-400 text-zinc-950 font-bold px-4 py-2 rounded-lg hover:bg-yellow-300 transition-all text-xs uppercase tracking-wider shadow-md inline-flex items-center"
+        >
+          Ir a mi perfil personal
+        </a>
+        <button
+          type="button"
+          (click)="logout()"
+          class="px-4 py-2 text-xs font-bold uppercase tracking-wider bg-zinc-800/80 hover:bg-red-950 text-zinc-300 hover:text-red-300 border border-zinc-700 hover:border-red-800 rounded-xl transition duration-150 active:scale-95 cursor-pointer"
+        >
+          Cerrar Sesión
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Alerta Global de Acciones -->
+    @if (feedbackMessage()) {
+      <div
+        class="p-4 rounded-xl border text-xs font-semibold flex items-center justify-between"
+        [class]="feedbackType() === 'success'
+          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+          : 'bg-red-500/10 border-red-500/30 text-red-300'"
+      >
+        <span>{{ feedbackMessage() }}</span>
+        <button type="button" (click)="feedbackMessage.set(null)" class="text-zinc-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+    }
+
+    <!-- Métricas Reales + Estado -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+      <div class="bg-zinc-800/50 border border-zinc-800 hover:border-zinc-700 rounded-xl p-6 shadow-md transition-all">
+        <p class="text-xs font-bold uppercase tracking-wider text-zinc-400">Solicitudes Pendientes</p>
+        <div class="flex items-baseline justify-between mt-3">
+          <span class="text-4xl font-extrabold text-yellow-400 font-mono">{{ metricas().totalPendientes }}</span>
+          <span class="text-xs text-amber-400 uppercase font-semibold">Por Evaluar</span>
+        </div>
+      </div>
+
+      <div class="bg-zinc-800/50 border border-zinc-800 hover:border-zinc-700 rounded-xl p-6 shadow-md transition-all">
+        <p class="text-xs font-bold uppercase tracking-wider text-zinc-400">Aprobadas este Mes</p>
+        <div class="flex items-baseline justify-between mt-3">
+          <span class="text-4xl font-extrabold text-emerald-400 font-mono">{{ metricas().totalAprobadasMes }}</span>
+          <span class="text-xs text-emerald-400/80 uppercase font-semibold">Planes</span>
+        </div>
+      </div>
+
+      <div class="bg-zinc-800/50 border border-zinc-800 hover:border-zinc-700 rounded-xl p-6 shadow-md transition-all">
+        <p class="text-xs font-bold uppercase tracking-wider text-zinc-400">Socios Activos</p>
+        <div class="flex items-baseline justify-between mt-3">
+          <span class="text-4xl font-extrabold text-white font-mono">{{ metricas().totalSociosActivos }}</span>
+          <span class="text-xs text-zinc-400 uppercase font-semibold">Membresías</span>
+        </div>
+      </div>
+
+      <div class="bg-zinc-800/50 border border-zinc-800 hover:border-zinc-700 rounded-xl p-6 shadow-md transition-all">
+        <p class="text-xs font-bold uppercase tracking-wider text-zinc-400">Plantillas Activas</p>
+        <div class="flex items-baseline justify-between mt-3">
+          <span class="text-4xl font-extrabold text-yellow-400 font-mono">{{ rutinasConDetalle().length }}</span>
+          <span
+            class="inline-flex items-center text-xs font-semibold uppercase"
+            [class]="apiConnected() === true ? 'text-emerald-400' : apiConnected() === false ? 'text-red-400' : 'text-amber-400'"
+          >
+            {{ apiConnected() === true ? 'En Línea' : apiConnected() === false ? 'Error' : 'Cargando' }}
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navegación por 3 Pestañas -->
+    <div class="flex flex-wrap gap-2 border-b border-zinc-800 pb-4">
+      <button
+        type="button"
+        (click)="activeTab.set('pendientes')"
+        class="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition cursor-pointer inline-flex items-center gap-2"
+        [class]="activeTab() === 'pendientes' ? 'bg-yellow-400 text-zinc-950 shadow-md' : 'bg-zinc-800/70 text-zinc-300 hover:bg-zinc-800'"
+      >
+        Solicitudes Pendientes
+        @if (pendientes().length > 0) {
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-zinc-950 text-yellow-400">
+            {{ pendientes().length }}
+          </span>
+        }
+      </button>
+
+      <button
+        type="button"
+        (click)="activeTab.set('plantillas')"
+        class="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition cursor-pointer inline-flex items-center gap-2"
+        [class]="activeTab() === 'plantillas' ? 'bg-yellow-400 text-zinc-950 shadow-md' : 'bg-zinc-800/70 text-zinc-300 hover:bg-zinc-800'"
+      >
+        Plantillas de Rutina
+        <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-zinc-950 text-emerald-400">
+          {{ rutinasConDetalle().length }}
+        </span>
+      </button>
+
+      <button
+        type="button"
+        (click)="activeTab.set('historial')"
+        class="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+        [class]="activeTab() === 'historial' ? 'bg-yellow-400 text-zinc-950 shadow-md' : 'bg-zinc-800/70 text-zinc-300 hover:bg-zinc-800'"
+      >
+        Historial Procesadas
+      </button>
+    </div>
+
+    <!-- PESTAÑA 1: Solicitudes Pendientes -->
+    @if (activeTab() === 'pendientes') {
+      <section class="space-y-4">
+        @if (loading()) {
+          <div class="bg-zinc-800/50 border border-zinc-800 rounded-2xl p-8 text-center text-sm text-zinc-400">
+            Cargando solicitudes pendientes...
+          </div>
+        } @else if (pendientes().length === 0) {
+          <div class="bg-zinc-800/50 border border-zinc-800 rounded-2xl p-8 text-center space-y-2">
+            <p class="text-sm font-bold text-emerald-400 uppercase tracking-wider">Bandeja al día</p>
+            <p class="text-xs text-zinc-400">No hay solicitudes de rutina pendientes en este momento.</p>
+          </div>
+        } @else {
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            @for (sol of pendientes(); track sol.id) {
+              <div class="bg-zinc-800/50 border border-zinc-800 hover:border-yellow-400/40 rounded-2xl p-6 shadow-lg flex flex-col justify-between space-y-5 transition-all">
+                <div class="space-y-4">
+                  <div class="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 class="text-base font-extrabold text-white uppercase">{{ sol.socioNombre }}</h3>
+                      <p class="text-xs text-zinc-400 font-mono">{{ sol.socioEmail }}</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/30">
+                      Pendiente
+                    </span>
+                  </div>
+
+                  <div class="bg-zinc-900/80 border border-zinc-800 rounded-xl p-3 space-y-1">
+                    <p class="text-[11px] uppercase tracking-wider text-zinc-400 font-bold">Objetivo Solicitado</p>
+                    <p class="text-sm font-bold text-yellow-400">{{ sol.objetivo }}</p>
+                    <p class="text-xs text-zinc-400 font-mono">{{ sol.diasSemana }} días/semana &bull; {{ sol.fechaSolicitud }}</p>
+                  </div>
+
+                  <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-zinc-900/70 border border-zinc-800 rounded-lg p-2">
+                      <span class="block text-[10px] text-zinc-400 uppercase">Peso</span>
+                      <span class="text-xs font-bold font-mono text-white">{{ sol.peso ?? '—' }} kg</span>
+                    </div>
+                    <div class="bg-zinc-900/70 border border-zinc-800 rounded-lg p-2">
+                      <span class="block text-[10px] text-zinc-400 uppercase">Estatura</span>
+                      <span class="text-xs font-bold font-mono text-white">{{ sol.altura ?? '—' }} cm</span>
+                    </div>
+                    <div class="bg-zinc-900/70 border border-zinc-800 rounded-lg p-2">
+                      <span class="block text-[10px] text-zinc-400 uppercase">Edad</span>
+                      <span class="text-xs font-bold font-mono text-white">{{ sol.edad ?? '—' }} años</span>
+                    </div>
+                  </div>
+
+                  <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-3">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-red-400 mb-1">
+                      Lesiones / Observaciones Clínicas
+                    </p>
+                    <p class="text-xs text-red-200 leading-relaxed">
+                      {{ sol.lesiones || 'Sin lesiones reportadas por el socio.' }}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                  <button
+                    type="button"
+                    (click)="abrirModalAsignar(sol)"
+                    class="bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-extrabold py-2.5 px-3 rounded-xl text-xs uppercase tracking-wider transition shadow-md cursor-pointer"
+                  >
+                    Armar Plan
+                  </button>
+                  <button
+                    type="button"
+                    (click)="abrirModalRechazar(sol)"
+                    class="bg-zinc-900 hover:bg-red-950 text-red-300 border border-red-800/70 font-bold py-2.5 px-3 rounded-xl text-xs uppercase tracking-wider transition cursor-pointer"
+                  >
+                    Rechazar
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    <!-- PESTAÑA 2: Plantillas de Rutina -->
+    @if (activeTab() === 'plantillas') {
+      <section class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold uppercase tracking-tight text-white">
+              Catálogo de <span class="text-yellow-400">Plantillas</span>
+            </h2>
+            <p class="text-xs text-zinc-400">
+              Administra y construye planes de entrenamiento reutilizables para prescribir a tus socios.
+            </p>
+          </div>
+          <button
+            type="button"
+            (click)="abrirBuilderPlantilla()"
+            class="bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-extrabold px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider transition shadow-md cursor-pointer self-start"
+          >
+            + Crear Nueva Plantilla
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          @for (rut of rutinasConDetalle(); track rut.id) {
+            <div class="bg-zinc-800/50 border border-zinc-800 rounded-2xl p-6 shadow-lg space-y-4">
+              <div class="flex items-start justify-between gap-3 border-b border-zinc-800 pb-4">
+                <div>
+                  <h3 class="text-base font-extrabold text-white uppercase">{{ rut.nombre }}</h3>
+                  <p class="text-xs text-zinc-400 font-mono mt-1">{{ rut.frecuencia }}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                  {{ rut.tipo }}
+                </span>
+              </div>
+
+              <div class="space-y-2">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                  Ejercicios ({{ rut.ejercicios.length }})
+                </p>
+                <div class="divide-y divide-zinc-800/70 bg-zinc-900/60 border border-zinc-800 rounded-xl px-3">
+                  @for (ej of rut.ejercicios; track ej.ejercicioId + '-' + $index) {
+                    <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+                      <div>
+                        <p class="font-bold text-zinc-100">{{ ej.nombre }}</p>
+                        <p class="text-[11px] text-yellow-400">{{ ej.grupoMuscular }}</p>
+                      </div>
+                      <span class="font-mono text-emerald-400 font-bold shrink-0">
+                        {{ ej.series }} x {{ ej.repeticiones }}
+                      </span>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- PESTAÑA 3: Historial Procesadas -->
+    @if (activeTab() === 'historial') {
+      <section class="bg-zinc-800/50 border border-zinc-800 rounded-2xl overflow-hidden shadow-lg">
+        <div class="px-6 py-4 border-b border-zinc-800 flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-white">
+              Historial de Solicitudes Procesadas
+            </h2>
+            <p class="text-xs text-zinc-400">Últimas 30 evaluaciones aprobadas o rechazadas.</p>
+          </div>
+          <span class="text-xs font-mono text-zinc-400">{{ historial().length }} registros</span>
+        </div>
+
+        @if (historial().length === 0) {
+          <div class="p-8 text-center text-sm text-zinc-400">
+            Todavía no hay solicitudes procesadas en el historial.
+          </div>
+        } @else {
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-zinc-950/60 border-b border-zinc-800 text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                  <th class="px-6 py-3.5">Socio</th>
+                  <th class="px-6 py-3.5">Objetivo</th>
+                  <th class="px-6 py-3.5">Plan Asignado</th>
+                  <th class="px-6 py-3.5">Observaciones Técnicas</th>
+                  <th class="px-6 py-3.5">Estado</th>
+                  <th class="px-6 py-3.5 text-right">Fecha</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zinc-800/70 text-xs">
+                @for (item of historial(); track item.id) {
+                  <tr class="hover:bg-zinc-800/40 transition-colors">
+                    <td class="px-6 py-4 font-bold text-white">{{ item.socioNombre }}</td>
+                    <td class="px-6 py-4 text-zinc-300">{{ item.objetivo }}</td>
+                    <td class="px-6 py-4 text-emerald-400 font-semibold">{{ item.rutinaNombre || '—' }}</td>
+                    <td class="px-6 py-4 text-zinc-300 max-w-xs">{{ item.observacionesEntrenador || '—' }}</td>
+                    <td class="px-6 py-4">
+                      <span
+                        class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border"
+                        [class]="item.estado === 'Aprobada'
+                          ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                          : 'bg-red-500/10 text-red-400 border-red-500/30'"
+                      >
+                        {{ item.estado }}
+                      </span>
+                    </td>
+                    <td class="px-6 py-4 text-right font-mono text-zinc-400">{{ item.fecha }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+  </main>
+
+  <!-- Modal: Armar Plan con Vista Previa de Ejercicios -->
+  @if (selectedForAssign()) {
+    <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-start justify-between">
+          <div>
+            <h3 class="text-lg font-extrabold text-white uppercase">
+              Armar Plan para <span class="text-yellow-400">{{ selectedForAssign()?.socioNombre }}</span>
+            </h3>
+            <p class="text-xs text-zinc-400 mt-1">
+              Objetivo: {{ selectedForAssign()?.objetivo }} ({{ selectedForAssign()?.diasSemana }} días/sem)
+            </p>
+          </div>
+          <button type="button" (click)="cerrarModales()" class="text-zinc-400 hover:text-white cursor-pointer">✕</button>
+        </div>
+
+        <form [formGroup]="assignForm" (ngSubmit)="confirmarAsignacion()" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+              Seleccionar Plantilla de Rutina
+            </label>
+            <select
+              formControlName="rutinaId"
+              (change)="onRutinaSelectChange($any($event.target).value)"
+              class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none transition"
+            >
+              @for (r of rutinasConDetalle(); track r.id) {
+                <option [value]="r.id">{{ r.nombre }} ({{ r.tipo }} - {{ r.frecuencia }})</option>
+              }
+            </select>
+          </div>
+
+          <!-- Vista Previa en Vivo -->
+          @if (selectedRutinaPreview(); as preview) {
+            <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between text-[11px] uppercase tracking-wider font-bold">
+                <span class="text-yellow-400">Vista Previa de Ejercicios</span>
+                <span class="text-zinc-400 font-mono">{{ preview.ejercicios.length }} ejercicios</span>
+              </div>
+              <div class="max-h-40 overflow-y-auto divide-y divide-zinc-800/70">
+                @for (ej of preview.ejercicios; track ej.ejercicioId + '-' + $index) {
+                  <div class="py-1.5 flex items-center justify-between text-xs gap-2">
+                    <div>
+                      <span class="font-semibold text-zinc-200">{{ ej.nombre }}</span>
+                      <span class="text-[10px] text-zinc-400 ml-1.5">({{ ej.grupoMuscular }})</span>
+                    </div>
+                    <span class="font-mono text-emerald-400 font-bold shrink-0">{{ ej.series }} x {{ ej.repeticiones }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+              Pautas Técnicas / Observaciones del Entrenador
+            </label>
+            <textarea
+              rows="3"
+              formControlName="observacionesEntrenador"
+              placeholder="Ej. Mantener RPE 8 en compuestos, priorizar movilidad previa..."
+              class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none transition resize-none"
+            ></textarea>
+          </div>
+
+          <div class="flex justify-end gap-3 pt-2">
+            <button
+              type="button"
+              (click)="cerrarModales()"
+              class="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-zinc-800 hover:bg-zinc-700 text-zinc-300 cursor-pointer"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              [disabled]="processingAction()"
+              class="px-5 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-yellow-400 hover:bg-yellow-300 disabled:opacity-50 text-zinc-950 cursor-pointer"
+            >
+              {{ processingAction() ? 'Asignando...' : 'Aprobar y Asignar Plan' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Modal: Rechazar Solicitud -->
+  @if (selectedForReject()) {
+    <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-zinc-900 border border-red-800/60 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h3 class="text-lg font-extrabold text-white uppercase">
+              Rechazar Solicitud de <span class="text-red-400">{{ selectedForReject()?.socioNombre }}</span>
+            </h3>
+            <p class="text-xs text-zinc-400 mt-1">El motivo será visible en el historial del socio.</p>
+          </div>
+          <button type="button" (click)="cerrarModales()" class="text-zinc-400 hover:text-white cursor-pointer">✕</button>
+        </div>
+
+        <form [formGroup]="rejectForm" (ngSubmit)="confirmarRechazo()" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-red-400 mb-1.5">
+              Motivo del Rechazo (Obligatorio)
+            </label>
+            <textarea
+              rows="3"
+              formControlName="motivo"
+              placeholder="Ej. Por favor actualiza tu peso y estatura en la sección Nutrición."
+              class="w-full bg-zinc-950 border border-zinc-700 focus:border-red-400 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none transition resize-none"
+            ></textarea>
+          </div>
+
+          <div class="flex justify-end gap-3 pt-2">
+            <button type="button" (click)="cerrarModales()" class="px-4 py-2.5 rounded-xl text-xs font-bold uppercase bg-zinc-800 text-zinc-300 cursor-pointer">
+              Cancelar
+            </button>
+            <button type="submit" [disabled]="processingAction()" class="px-5 py-2.5 rounded-xl text-xs font-extrabold uppercase bg-red-600 hover:bg-red-500 text-white cursor-pointer">
+              {{ processingAction() ? 'Rechazando...' : 'Confirmar Rechazo' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Modal: Constructor de Nueva Plantilla -->
+  @if (builderModalOpen()) {
+    <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
+        <div class="flex items-start justify-between border-b border-zinc-800 pb-3">
+          <div>
+            <h3 class="text-lg font-extrabold text-white uppercase">
+              Constructor de <span class="text-yellow-400">Nueva Plantilla</span>
+            </h3>
+            <p class="text-xs text-zinc-400 mt-0.5">Define enfoque, frecuencia y arma la lista de ejercicios.</p>
+          </div>
+          <button type="button" (click)="builderModalOpen.set(false)" class="text-zinc-400 hover:text-white cursor-pointer">✕</button>
+        </div>
+
+        <form [formGroup]="builderForm" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-bold uppercase text-zinc-300 mb-1">Nombre de la Rutina</label>
+            <input type="text" formControlName="nombre" placeholder="Ej. Empuje / Tirón Avanzado" class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
+          </div>
+          <div class="sm:col-span-1">
+            <label class="block text-xs font-bold uppercase text-zinc-300 mb-1">Enfoque / Tipo</label>
+            <select formControlName="tipo" class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-400 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+              @for (t of tiposRutina; track t) {
+                <option [value]="t">{{ t }}</option>
+              }
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase text-zinc-300 mb-1">Frecuencia</label>
+            <input type="text" formControlName="frecuencia" placeholder="Ej. 4 días por semana" class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none" />
+          </div>
+        </form>
+
+        <!-- Selector de Ejercicios + Botón Nuevo Ejercicio -->
+        <div class="bg-zinc-800/40 border border-zinc-800 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-yellow-400">Añadir Ejercicio a la Rutina</span>
+            <button
+              type="button"
+              (click)="quickExerciseOpen.set(!quickExerciseOpen())"
+              class="text-xs font-bold text-emerald-400 hover:text-emerald-300 cursor-pointer"
+            >
+              {{ quickExerciseOpen() ? 'Cerrar nuevo ejercicio' : '+ Nuevo ejercicio' }}
+            </button>
+          </div>
+
+          @if (quickExerciseOpen()) {
+            <form [formGroup]="quickExerciseForm" (ngSubmit)="guardarEjercicioRapido()" class="bg-zinc-950 border border-emerald-500/30 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input type="text" formControlName="nombre" placeholder="Nombre del ejercicio" class="sm:col-span-1 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white outline-none" />
+              <select formControlName="grupoMuscular" class="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white outline-none">
+                @for (g of gruposMusculares; track g) {
+                  <option [value]="g">{{ g }}</option>
+                }
+              </select>
+              <button type="submit" [disabled]="processingAction()" class="bg-emerald-400 hover:bg-emerald-300 text-zinc-950 font-extrabold rounded-lg px-3 py-2 text-xs uppercase cursor-pointer">
+                Guardar Ejercicio
+              </button>
+            </form>
+          }
+
+          <form [formGroup]="addRowForm" (ngSubmit)="agregarEjercicioBorrador()" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <select formControlName="ejercicioId" class="sm:col-span-6 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none">
+              @for (ej of ejerciciosCatalogo(); track ej.id) {
+                <option [value]="ej.id">[{{ ej.grupoMuscular }}] {{ ej.nombre }}</option>
+              }
+            </select>
+            <input type="number" min="1" formControlName="series" placeholder="Series" class="sm:col-span-2 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white font-mono outline-none" />
+            <input type="text" formControlName="repeticiones" placeholder="10 - 12 reps" class="sm:col-span-2 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+            <button type="submit" class="sm:col-span-2 bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-extrabold rounded-xl px-3 py-2 text-xs uppercase cursor-pointer">
+              Añadir
+            </button>
+          </form>
+        </div>
+
+        <!-- Lista de Ejercicios en Borrador -->
+        <div class="space-y-2">
+          <p class="text-xs font-bold uppercase text-zinc-400">
+            Ejercicios seleccionados ({{ draftEjercicios().length }})
+          </p>
+          @if (draftEjercicios().length === 0) {
+            <p class="text-xs text-zinc-500 italic">Aún no has agregado ejercicios a esta plantilla.</p>
+          } @else {
+            <div class="divide-y divide-zinc-800 bg-zinc-950/70 border border-zinc-800 rounded-xl px-3">
+              @for (row of draftEjercicios(); track row.ejercicioId + '-' + $index; let i = $index) {
+                <div class="py-2 flex items-center justify-between text-xs gap-2">
+                  <div>
+                    <span class="font-bold text-white">{{ row.nombre }}</span>
+                    <span class="text-zinc-400 ml-2">({{ row.grupoMuscular }})</span>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span class="font-mono text-emerald-400 font-bold">{{ row.series }} x {{ row.repeticiones }}</span>
+                    <button type="button" (click)="quitarEjercicioBorrador(i)" class="text-red-400 hover:text-red-300 font-bold cursor-pointer">✕</button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="flex justify-end gap-3 border-t border-zinc-800 pt-4">
+          <button type="button" (click)="builderModalOpen.set(false)" class="px-4 py-2.5 rounded-xl text-xs font-bold uppercase bg-zinc-800 text-zinc-300 cursor-pointer">
+            Cancelar
+          </button>
+          <button
+            type="button"
+            (click)="guardarNuevaPlantilla()"
+            [disabled]="processingAction()"
+            class="px-5 py-2.5 rounded-xl text-xs font-extrabold uppercase bg-yellow-400 hover:bg-yellow-300 disabled:opacity-50 text-zinc-950 cursor-pointer"
+          >
+            {{ processingAction() ? 'Guardando...' : 'Guardar Plantilla' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

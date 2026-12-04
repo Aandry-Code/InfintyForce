@@ -1,0 +1,303 @@
+<div class="space-y-8">
+  <!-- Header -->
+  <div class="pb-6 border-b border-zinc-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white uppercase">
+        Mi Plan de <span class="text-yellow-400">Entrenamiento</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+        Consulta tu rutina activa, ejercicios asignados y solicita ajustes con tu entrenador.
+      </p>
+    </div>
+    <a
+      routerLink="/socio-dashboard"
+      class="px-4 py-2 text-xs font-bold uppercase tracking-wider bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 rounded-xl transition self-start"
+    >
+      Volver al Dashboard
+    </a>
+  </div>
+
+  <!-- Tabs -->
+  <div class="flex flex-wrap gap-2 border-b border-zinc-800 pb-4">
+    <button
+      type="button"
+      (click)="activeTab.set('plan')"
+      class="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+      [class]="activeTab() === 'plan'
+        ? 'bg-yellow-400 text-zinc-950 shadow-md'
+        : 'bg-zinc-800/70 text-zinc-300 hover:bg-zinc-800'"
+    >
+      Mi Plan Actual
+    </button>
+
+    <button
+      type="button"
+      (click)="activeTab.set('solicitar')"
+      class="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition cursor-pointer inline-flex items-center gap-2"
+      [class]="activeTab() === 'solicitar'
+        ? 'bg-yellow-400 text-zinc-950 shadow-md'
+        : 'bg-zinc-800/70 text-zinc-300 hover:bg-zinc-800'"
+    >
+      Solicitar Nueva Rutina
+      @if (solicitudes().length > 0) {
+        <span
+          class="px-2 py-0.5 rounded-full text-[10px] font-mono"
+          [class.bg-zinc-950]="activeTab() === 'solicitar'"
+          [class.text-yellow-400]="activeTab() === 'solicitar'"
+          [class.bg-zinc-700]="activeTab() !== 'solicitar'"
+          [class.text-zinc-200]="activeTab() !== 'solicitar'"
+        >
+          {{ solicitudes().length }}
+        </span>
+      }
+    </button>
+  </div>
+
+  <!-- Tab 1: Mi Plan Actual -->
+  @if (activeTab() === 'plan') {
+    @if (loadingPlan()) {
+      <div class="bg-zinc-800/50 border border-zinc-800 rounded-2xl p-8 text-center text-sm text-zinc-400">
+        Cargando tu plan de entrenamiento...
+      </div>
+    } @else {
+      <!-- Resumen de Rutina -->
+      <div class="bg-zinc-800/50 border border-zinc-800 rounded-2xl p-6 shadow-lg flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="space-y-1.5">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+            Plan Activo
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white uppercase tracking-tight">
+            {{ rutina()?.nombre || 'Sin rutina asignada' }}
+          </h2>
+          @if (rutina()) {
+            <div class="flex flex-wrap items-center gap-3 text-xs text-zinc-400 pt-1">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-yellow-400"></span>
+                Enfoque: <strong class="text-zinc-200">{{ rutina()?.tipo }}</strong>
+              </span>
+              <span class="text-zinc-700">&bull;</span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                Frecuencia: <strong class="text-zinc-200">{{ rutina()?.frecuencia }}</strong>
+              </span>
+            </div>
+          }
+        </div>
+
+        <button
+          type="button"
+          (click)="activeTab.set('solicitar')"
+          class="bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-bold px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider transition shadow-md cursor-pointer self-start md:self-center"
+        >
+          Solicitar Cambio de Rutina
+        </button>
+      </div>
+
+      <!-- Tabla de Ejercicios -->
+      <div class="bg-zinc-800/50 border border-zinc-800 rounded-2xl overflow-hidden shadow-lg">
+        <div class="px-6 py-4 border-b border-zinc-800 flex items-center justify-between">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">
+            Detalle de Ejercicios
+          </h3>
+          <span class="text-xs font-mono text-zinc-400">
+            {{ ejercicios().length }} ejercicios
+          </span>
+        </div>
+
+        @if (ejercicios().length === 0) {
+          <div class="p-8 text-center text-sm text-zinc-400">
+            Esta rutina aún no tiene ejercicios registrados. Solicita una evaluación al entrenador.
+          </div>
+        } @else {
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-zinc-950/60 border-b border-zinc-800 text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                  <th class="px-6 py-3.5">#</th>
+                  <th class="px-6 py-3.5">Ejercicio</th>
+                  <th class="px-6 py-3.5">Grupo Muscular</th>
+                  <th class="px-6 py-3.5 text-center">Series</th>
+                  <th class="px-6 py-3.5 text-center">Repeticiones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zinc-800/70 text-sm">
+                @for (ej of ejercicios(); track ej.detalleId; let i = $index) {
+                  <tr class="hover:bg-zinc-800/40 transition-colors">
+                    <td class="px-6 py-4 font-mono text-xs text-zinc-500">{{ i + 1 }}</td>
+                    <td class="px-6 py-4 font-bold text-white">{{ ej.nombre }}</td>
+                    <td class="px-6 py-4">
+                      <span class="inline-flex px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-900 border border-zinc-700 text-yellow-400">
+                        {{ ej.grupoMuscular }}
+                      </span>
+                    </td>
+                    <td class="px-6 py-4 text-center font-mono font-bold text-emerald-400">
+                      {{ ej.series }}
+                    </td>
+                    <td class="px-6 py-4 text-center font-mono text-zinc-200">
+                      {{ ej.repeticiones }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    }
+  }
+
+  <!-- Tab 2: Solicitar Nueva Rutina + Historial -->
+  @if (activeTab() === 'solicitar') {
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <!-- Formulario de Solicitud -->
+      <div class="lg:col-span-5 bg-zinc-800/50 border border-zinc-800 rounded-2xl p-6 shadow-lg space-y-5 self-start">
+        <div>
+          <h2 class="text-lg font-extrabold text-white uppercase tracking-wide">
+            Nueva <span class="text-yellow-400">Solicitud</span>
+          </h2>
+          <p class="text-xs text-zinc-400 mt-1">
+            Nuestro equipo de entrenadores evaluará tu perfil biométrico y lesiones antes de asignarte un plan.
+          </p>
+        </div>
+
+        @if (feedbackMessage()) {
+          <div
+            class="p-3.5 rounded-xl border text-xs font-medium"
+            [class]="feedbackType() === 'success'
+              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+              : 'bg-red-500/10 border-red-500/30 text-red-300'"
+          >
+            {{ feedbackMessage() }}
+          </div>
+        }
+
+        <form [formGroup]="solicitudForm" (ngSubmit)="enviarSolicitud()" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+              Objetivo Principal
+            </label>
+            <select
+              formControlName="objetivo"
+              class="w-full bg-zinc-900 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none transition"
+            >
+              @for (opt of objetivosOpciones; track opt) {
+                <option [value]="opt">{{ opt }}</option>
+              }
+            </select>
+          </div>
+
+          @if (isOtroObjetivo()) {
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-yellow-400 mb-1.5">
+                Especifica tu Objetivo (3 - 150 caracteres)
+              </label>
+              <input
+                type="text"
+                formControlName="objetivoPersonalizado"
+                placeholder="Ej. Preparación para media maratón y fuerza funcional"
+                class="w-full bg-zinc-900 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none transition"
+              />
+            </div>
+          }
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+              Días Disponibles por Semana (1 - 7)
+            </label>
+            <input
+              type="number"
+              min="1"
+              max="7"
+              formControlName="diasSemana"
+              class="w-full bg-zinc-900 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-2.5 text-sm text-white font-mono outline-none transition"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+              Observaciones / Lesiones
+            </label>
+            <textarea
+              rows="3"
+              formControlName="observaciones"
+              placeholder="Indica molestias articulares, lesiones previas o preferencias de horario..."
+              class="w-full bg-zinc-900 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none transition resize-none"
+            ></textarea>
+          </div>
+
+          <button
+            type="submit"
+            [disabled]="submitting()"
+            class="w-full bg-yellow-400 hover:bg-yellow-300 disabled:opacity-50 text-zinc-950 font-extrabold py-3 rounded-xl text-xs uppercase tracking-wider transition shadow-md cursor-pointer"
+          >
+            {{ submitting() ? 'Enviando Solicitud...' : 'Enviar Solicitud al Entrenador' }}
+          </button>
+        </form>
+      </div>
+
+      <!-- Historial de Solicitudes -->
+      <div class="lg:col-span-7 bg-zinc-800/50 border border-zinc-800 rounded-2xl overflow-hidden shadow-lg self-start">
+        <div class="px-6 py-4 border-b border-zinc-800 flex items-center justify-between">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">
+            Historial de Solicitudes
+          </h3>
+          <span class="text-xs font-mono text-zinc-400">
+            {{ solicitudes().length }} registros
+          </span>
+        </div>
+
+        @if (loadingSolicitudes()) {
+          <div class="p-8 text-center text-sm text-zinc-400">Cargando historial...</div>
+        } @else if (solicitudes().length === 0) {
+          <div class="p-8 text-center text-sm text-zinc-400">
+            Aún no has enviado solicitudes de rutina personalizada.
+          </div>
+        } @else {
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-zinc-950/60 border-b border-zinc-800 text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                  <th class="px-5 py-3.5">Objetivo / Fecha</th>
+                  <th class="px-5 py-3.5">Tus Observaciones</th>
+                  <th class="px-5 py-3.5">Respuesta Entrenador</th>
+                  <th class="px-5 py-3.5 text-right">Estado</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zinc-800/70 text-xs">
+                @for (sol of solicitudes(); track sol.id) {
+                  <tr class="hover:bg-zinc-800/40 transition-colors align-top">
+                    <td class="px-5 py-4 space-y-1">
+                      <p class="font-bold text-white text-sm">{{ sol.objetivo }}</p>
+                      <p class="text-zinc-400 font-mono">{{ sol.diasSemana }} días/sem &bull; {{ sol.fecha }}</p>
+                      @if (sol.rutinaNombre) {
+                        <p class="text-emerald-400 font-semibold">Plan: {{ sol.rutinaNombre }}</p>
+                      }
+                    </td>
+                    <td class="px-5 py-4 text-zinc-300 max-w-xs">
+                      {{ sol.observaciones || 'Sin observaciones' }}
+                    </td>
+                    <td class="px-5 py-4 text-zinc-300 max-w-xs">
+                      {{ sol.observacionesEntrenador || 'En espera de evaluación' }}
+                    </td>
+                    <td class="px-5 py-4 text-right">
+                      <span
+                        class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border"
+                        [class]="sol.estado === 'Aprobada'
+                          ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                          : sol.estado === 'Rechazada'
+                            ? 'bg-red-500/10 text-red-400 border-red-500/30'
+                            : 'bg-amber-500/10 text-amber-400 border-amber-500/30'"
+                      >
+                        {{ sol.estado }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

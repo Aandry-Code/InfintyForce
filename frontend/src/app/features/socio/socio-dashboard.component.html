@@ -1,0 +1,329 @@
+<div class="space-y-8">
+
+  <!-- Encabezado de Bienvenida -->
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-zinc-800">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white uppercase">
+        Bienvenido, <span class="text-yellow-400">{{ currentUser()?.nombre }}</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+        Monitoreo de estado de membresía, control de asistencias y plan de entrenamiento.
+      </p>
+    </div>
+    <div class="flex items-center space-x-2 text-xs font-mono text-zinc-400 bg-zinc-800/50 px-3 py-1.5 rounded-xl border border-zinc-800 self-start md:self-auto">
+      <span
+        class="w-2 h-2 rounded-full"
+        [class.bg-emerald-400]="dashboardData()?.membresia?.activa !== false"
+        [class.bg-red-400]="dashboardData()?.membresia?.activa === false"
+      ></span>
+      <span>{{ dashboardData()?.membresia?.activa === false ? 'Membresía Inactiva' : 'Socio Activo' }}</span>
+    </div>
+  </div>
+
+  <!-- Contenedor de Alerta Limpia (Notificaciones de Estado) -->
+  @if (alertaMensaje(); as msg) {
+    <div
+      role="alert"
+      aria-live="polite"
+      class="rounded-xl p-4 border transition duration-200 text-sm font-medium"
+      [class.bg-emerald-950/80]="alertaEsExito()"
+      [class.border-emerald-700]="alertaEsExito()"
+      [class.text-emerald-200]="alertaEsExito()"
+      [class.bg-red-950/80]="!alertaEsExito()"
+      [class.border-red-700]="!alertaEsExito()"
+      [class.text-red-200]="!alertaEsExito()"
+    >
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <span
+            class="w-2.5 h-2.5 rounded-full shrink-0"
+            [class.bg-emerald-400]="alertaEsExito()"
+            [class.bg-red-400]="!alertaEsExito()"
+          ></span>
+          <span class="tracking-wide">{{ msg }}</span>
+        </div>
+        <button
+          type="button"
+          (click)="cerrarAlerta()"
+          class="text-xs uppercase tracking-wider opacity-70 hover:opacity-100 ml-4 font-bold cursor-pointer"
+        >
+          Cerrar
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- COMPONENTE A: Widget de Sesion Activa con Cronometro Digital -->
+  <section class="bg-zinc-800/50 border border-zinc-800 rounded-xl p-6 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+
+    <!-- Informacion y Estado del Cronometro -->
+    <div class="space-y-2 text-center md:text-left">
+      <div class="flex items-center justify-center md:justify-start gap-3 flex-wrap">
+        <span class="text-xs font-bold uppercase tracking-widest text-zinc-400">
+          Sesión de Entrenamiento
+        </span>
+        <div>
+          @if (estadoEntrenamiento() === 'activo') {
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-950 text-emerald-300 border border-emerald-800">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 mr-2 animate-pulse"></span>
+              Sesión de Entrenamiento Activa
+            </span>
+          } @else if (estadoEntrenamiento() === 'completado') {
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-zinc-800 text-zinc-300 border border-zinc-700">
+              Rutina Completada
+            </span>
+          } @else {
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-zinc-800 text-zinc-400 border border-zinc-700">
+              En espera para entrenar
+            </span>
+          }
+        </div>
+      </div>
+      <p class="text-xs text-zinc-400 max-w-md">
+        Inicia tu rutina diaria para registrar tu asistencia automáticamente en el sistema y monitorear el tiempo de tu sesión.
+      </p>
+    </div>
+
+    <!-- Display Digital del Cronometro y Boton Interactivo -->
+    <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 w-full md:w-auto justify-center">
+      <div class="bg-zinc-950 border border-zinc-800/90 rounded-2xl px-6 py-3.5 shadow-inner text-center min-w-[200px]">
+        <span class="text-4xl sm:text-5xl font-mono font-extrabold text-yellow-400 tracking-wider">
+          {{ tiempoFormateado() }}
+        </span>
+      </div>
+
+      <div class="flex flex-col items-center gap-2 w-full sm:w-auto">
+        @if (estadoEntrenamiento() === 'activo') {
+          <button
+            type="button"
+            (click)="gestionarEntrenamiento()"
+            class="w-full sm:w-auto bg-red-500 hover:bg-red-600 text-white font-bold px-6 py-3.5 rounded-xl uppercase transition-all duration-150 active:scale-95 text-xs tracking-wider flex items-center justify-center cursor-pointer"
+          >
+            Finalizar Rutina
+          </button>
+        } @else if (estadoEntrenamiento() === 'completado') {
+          <button
+            type="button"
+            disabled
+            class="w-full sm:w-auto bg-zinc-800 text-zinc-500 border border-zinc-700 cursor-not-allowed px-6 py-3.5 rounded-xl uppercase font-bold text-xs tracking-wider flex items-center justify-center"
+          >
+            Rutina de Hoy Completada
+          </button>
+          <button
+            type="button"
+            (click)="reiniciarEntrenamiento()"
+            class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 hover:text-yellow-400 transition underline underline-offset-4 cursor-pointer"
+          >
+            Reiniciar rutina de hoy
+          </button>
+        } @else {
+          <button
+            type="button"
+            [disabled]="procesandoAsistencia()"
+            (click)="gestionarEntrenamiento()"
+            class="w-full sm:w-auto bg-yellow-400 text-zinc-950 font-extrabold px-6 py-3.5 rounded-xl uppercase hover:bg-yellow-300 disabled:opacity-60 transition-all duration-150 active:scale-95 shadow-lg shadow-yellow-400/10 text-xs tracking-wider flex items-center justify-center cursor-pointer"
+          >
+            {{ procesandoAsistencia() ? 'Iniciando sesión...' : 'Iniciar Rutina' }}
+          </button>
+        }
+      </div>
+    </div>
+
+  </section>
+
+  <!-- COMPONENTE B: Calendario Mensual de Habitos (Gym Habit Calendar) -->
+  <section class="bg-zinc-800/50 border border-zinc-800 rounded-xl p-6 shadow-xl space-y-6">
+
+    <!-- Cabecera del Calendario -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-zinc-800">
+      <div>
+        <h2 class="text-xl font-bold uppercase tracking-wider text-white">
+          Mi Registro Mensual de Asistencias
+        </h2>
+        <p class="text-xs text-zinc-400 mt-1">
+          Visualización de consistencia y constancia en tus sesiones de entrenamiento.
+        </p>
+      </div>
+
+      <!-- Metricas del Mes -->
+      <div class="flex items-center gap-3">
+        <div class="bg-zinc-900 border border-zinc-800 px-4 py-2 rounded-xl text-center">
+          <span class="text-[10px] text-zinc-400 uppercase tracking-widest block font-bold">Mes Actual</span>
+          <span class="text-sm font-extrabold text-white uppercase font-mono">
+            @if (calendarioData(); as cal) {
+              {{ cal.mes }} {{ cal.anio }}
+            } @else {
+              Cargando...
+            }
+          </span>
+        </div>
+        <div class="bg-zinc-900 border border-zinc-800 px-4 py-2 rounded-xl text-center">
+          <span class="text-[10px] text-zinc-400 uppercase tracking-widest block font-bold">Sesiones</span>
+          <span class="text-sm font-extrabold text-yellow-400 font-mono">
+            {{ dashboardData()?.asistencias?.totalMes ?? calendarioData()?.total ?? 0 }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cuadricula del Calendario -->
+    <div class="space-y-2">
+      <div class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-zinc-400 pb-1">
+        <div>Lun</div>
+        <div>Mar</div>
+        <div>Mié</div>
+        <div>Jue</div>
+        <div>Vie</div>
+        <div>Sáb</div>
+        <div>Dom</div>
+      </div>
+
+      <div class="grid grid-cols-7 gap-1.5 sm:gap-2">
+        @for (celda of celdasCalendario(); track $index) {
+          @if (celda.vacia) {
+            <div class="h-14 sm:h-16 rounded-xl bg-zinc-900/20 border border-zinc-800/30"></div>
+          } @else if (celda.asistio) {
+            <div
+              class="h-14 sm:h-16 rounded-xl p-1.5 sm:p-2 flex flex-col justify-between transition-all bg-yellow-400 text-zinc-950 font-extrabold shadow-md shadow-yellow-400/10 border border-yellow-300"
+              [class.ring-2]="celda.esHoy"
+              [class.ring-yellow-300]="celda.esHoy"
+              [class.ring-offset-2]="celda.esHoy"
+              [class.ring-offset-zinc-900]="celda.esHoy"
+              [title]="celda.hora ? 'Asistió a las ' + celda.hora + ' hrs' : 'Asistencia registrada'"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-xs sm:text-sm leading-none">{{ celda.dia }}</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-zinc-950"></span>
+              </div>
+              <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-tight block leading-none truncate">
+                {{ celda.hora || 'Asistió' }}
+              </span>
+            </div>
+          } @else if (celda.esHoy) {
+            <div class="h-14 sm:h-16 rounded-xl p-1.5 sm:p-2 flex flex-col justify-between transition-all bg-zinc-800/80 border-2 border-yellow-400 text-yellow-400">
+              <div class="flex items-center justify-between">
+                <span class="text-xs sm:text-sm font-extrabold">{{ celda.dia }}</span>
+              </div>
+              <span class="text-[9px] font-bold uppercase tracking-wider block leading-none">Hoy</span>
+            </div>
+          } @else {
+            <div class="h-14 sm:h-16 rounded-xl p-1.5 sm:p-2 flex flex-col justify-between transition-all bg-zinc-800/40 border border-zinc-800/80 text-zinc-400">
+              <div class="flex items-center justify-between">
+                <span class="text-xs sm:text-sm font-semibold">{{ celda.dia }}</span>
+              </div>
+              <span class="text-[9px] text-zinc-600 block leading-none">-</span>
+            </div>
+          }
+        }
+      </div>
+    </div>
+
+    <!-- Leyenda del Calendario -->
+    <div class="pt-2 border-t border-zinc-800 flex flex-wrap items-center justify-between text-xs text-zinc-400 gap-3">
+      <div class="flex items-center gap-4 flex-wrap">
+        <div class="flex items-center gap-2">
+          <span class="w-3.5 h-3.5 rounded bg-yellow-400"></span>
+          <span class="text-[11px]">Asistencia Registrada</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-3.5 h-3.5 rounded bg-zinc-800/80 border-2 border-yellow-400"></span>
+          <span class="text-[11px]">Día de Hoy</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-3.5 h-3.5 rounded bg-zinc-800/40"></span>
+          <span class="text-[11px]">Sin Asistencia</span>
+        </div>
+      </div>
+      <div class="text-[11px] font-mono text-zinc-500">
+        Último ingreso:
+        <span class="text-zinc-300 font-bold">
+          {{ dashboardData()?.asistencias?.ultimaAsistencia || 'Sin registros en el mes' }}
+        </span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Tarjetas de Informacion (Membresia y Programa de Entrenamiento) -->
+  @if (dashboardData(); as data) {
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+      <!-- Tarjeta: Estado de Membresia -->
+      <div class="bg-zinc-800/50 hover:bg-zinc-800/70 border border-zinc-800 hover:border-zinc-700 rounded-xl p-6 shadow-lg flex flex-col justify-between transition-all">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-zinc-400 block mb-3">
+            Estado de Membresía
+          </span>
+
+          <div class="flex items-center space-x-3 my-2">
+            <span class="relative flex h-3.5 w-3.5">
+              <span
+                class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
+                [class.bg-emerald-400]="data.membresia.activa"
+                [class.bg-red-400]="!data.membresia.activa"
+              ></span>
+              <span
+                class="relative inline-flex rounded-full h-3.5 w-3.5"
+                [class.bg-emerald-500]="data.membresia.activa"
+                [class.bg-red-500]="!data.membresia.activa"
+              ></span>
+            </span>
+            <span class="text-2xl font-extrabold text-white uppercase tracking-wide">
+              {{ data.membresia.estado }}
+            </span>
+          </div>
+
+          <p class="text-sm font-bold text-yellow-400 uppercase tracking-wider mt-2">
+            {{ data.membresia.tipo }}
+          </p>
+
+          @if (!data.membresia.activa) {
+            <div class="mt-4 p-3.5 bg-red-950/60 border border-red-800/80 rounded-xl text-xs text-red-200 flex items-start space-x-2.5">
+              <span class="text-base leading-none">&#9888;&#65039;</span>
+              <div>
+                <p class="font-bold uppercase tracking-wide text-red-300">Membresía Vencida o Inactiva</p>
+                <p class="text-[11px] text-zinc-300 mt-0.5">
+                  Acércate a recepción con tu DNI para renovar tu plan presencialmente.
+                </p>
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-zinc-800 text-xs text-zinc-400">
+          <span>Vencimiento: </span>
+          <span class="font-mono text-zinc-200 font-semibold">{{ data.membresia.fechaVencimiento }}</span>
+        </div>
+      </div>
+
+      <!-- Tarjeta: Programa de Entrenamiento -->
+      <div class="bg-zinc-800/50 hover:bg-zinc-800/70 border border-zinc-800 hover:border-zinc-700 rounded-xl p-6 shadow-lg flex flex-col justify-between transition-all">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-zinc-400 block mb-3">
+            Programa de Entrenamiento
+          </span>
+
+          <h3 class="text-xl font-extrabold text-white uppercase tracking-wide mt-2">
+            {{ data.rutina.nombre }}
+          </h3>
+
+          <p class="text-xs font-semibold text-zinc-400 uppercase tracking-wider mt-2">
+            Enfoque: <span class="text-zinc-200">{{ data.rutina.tipo }}</span>
+          </p>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-zinc-800 flex items-center justify-between text-xs text-zinc-400">
+          <div>
+            <span>Frecuencia: </span>
+            <span class="text-yellow-400 font-semibold">{{ data.rutina.frecuencia }}</span>
+          </div>
+          <a routerLink="/rutinas" class="text-xs font-bold uppercase tracking-wider text-yellow-400 hover:text-yellow-300 transition-colors">
+            Ver Rutina &rarr;
+          </a>
+        </div>
+      </div>
+
+    </div>
+  }
+
+</div>
